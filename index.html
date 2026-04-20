@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPSC Regelquiz – NROI Sverige</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161922;
+    --surface2: #1e2330;
+    --border: #2a3040;
+    --accent: #e8a020;
+    --accent2: #c8381a;
+    --text: #e8eaf0;
+    --muted: #7a8299;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --blue: #3498db;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text); }
+  .tab-bar { display: flex; gap: 4px; }
+  .tab {
+    padding: 8px 20px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── VIEWS ── */
+  .view { display: none; padding: 32px 24px; max-width: 860px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  /* ── HOME ── */
+  .home-hero {
+    text-align: center;
+    padding: 48px 0 32px;
+  }
+  .home-hero h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 3.4rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .home-hero h1 em { color: var(--accent); font-style: normal; }
+  .home-hero p { color: var(--muted); font-size: 1.05rem; max-width: 460px; margin: 0 auto 32px; line-height: 1.6; }
+
+  .badge-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .badge strong { color: var(--accent); }
+
+  .btn-start {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+    display: inline-block;
+  }
+  .btn-start:hover { background: #f5b030; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,160,32,.3); }
+  .btn-start:active { transform: translateY(0); }
+
+  .last-result {
+    margin-top: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .last-result .lr-label { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; }
+  .last-result .lr-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .lr-sep { width: 1px; height: 40px; background: var(--border); }
+
+  /* ── QUIZ ── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .q-counter {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .q-counter span { color: var(--accent); font-size: 1.5rem; }
+  .btn-abort {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+  }
+  .btn-abort:hover { border-color: var(--red); color: var(--red); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width .4s ease;
+  }
+
+  .score-live {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .95rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .score-live .sc-g { color: var(--green); font-weight: 700; }
+  .score-live .sc-r { color: var(--red); font-weight: 700; }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+  }
+  .q-ref {
+    font-size: .78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 20px;
+    border-radius: 6px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all .15s;
+    line-height: 1.45;
+    position: relative;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--accent); background: #1e2330cc; }
+  .choice-btn.correct { border-color: var(--green); background: rgba(46,204,113,.12); color: var(--green); }
+  .choice-btn.wrong { border-color: var(--red); background: rgba(231,76,60,.12); color: var(--red); }
+  .choice-btn.reveal-correct { border-color: var(--green); background: rgba(46,204,113,.07); }
+  .choice-btn:disabled { cursor: default; }
+
+  .choice-label {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--border);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    text-align: center;
+    line-height: 26px;
+    margin-right: 10px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .correct .choice-label { background: var(--green); color: #000; }
+  .wrong .choice-label { background: var(--red); color: #fff; }
+  .reveal-correct .choice-label { background: var(--green); color: #000; }
+
+  .explanation {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    margin-top: 12px;
+    border-radius: 0 4px 4px 0;
+    font-size: .9rem;
+    color: var(--muted);
+    line-height: 1.5;
+    display: none;
+  }
+  .explanation.show { display: block; }
+
+  .btn-next {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 13px 36px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+    margin-top: 8px;
+    display: none;
+  }
+  .btn-next.show { display: inline-block; }
+  .btn-next:hover { background: #f5b030; }
+
+  /* ── RESULT ── */
+  .result-screen { text-align: center; padding: 40px 0; }
+  .result-screen h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .result-pct {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 6rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin: 16px 0;
+  }
+  .result-sub { color: var(--muted); margin-bottom: 32px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 28px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .wrong-list { margin-top: 40px; text-align: left; }
+  .wrong-list h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .wrong-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  .wrong-item .wi-q { color: var(--text); margin-bottom: 4px; }
+  .wi-correct { color: var(--green); font-size: .85rem; }
+  .wi-ref { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-card .sc-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-card .sc-lbl { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  .trend-section h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    color: var(--muted);
+  }
+
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin-bottom: 28px;
+  }
+
+  .sessions-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .sessions-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sessions-table td { padding: 10px 12px; border-bottom: 1px solid #1a1e28; }
+  .sessions-table tr:last-child td { border-bottom: none; }
+  .pct-cell { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .pct-high { color: var(--green); }
+  .pct-mid { color: var(--accent); }
+  .pct-low { color: var(--red); }
+
+  .clear-btn {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 8px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all .2s;
+  }
+  .clear-btn:hover { background: var(--red); color: #fff; }
+
+  .no-data { color: var(--muted); text-align: center; padding: 40px; font-size: 1rem; }
+
+  /* ── SVG Chart ── */
+  .trend-svg { width: 100%; height: 180px; display: block; overflow: visible; }
+
+  /* ── CONFIRM MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 32px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .modal p { color: var(--muted); font-size: .95rem; margin-bottom: 24px; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; }
+
+  @media (max-width: 600px) {
+    .home-hero h1 { font-size: 2.4rem; }
+    .result-pct { font-size: 4.5rem; }
+    .quiz-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">IPSC <span>Regelquiz</span></div>
+  <div class="tab-bar">
+    <button class="tab active" data-view="home">Hem</button>
+    <button class="tab" data-view="stats">Statistik</button>
+  </div>
+</header>
+
+<!-- HOME VIEW -->
+<div class="view active" id="view-home">
+  <div class="home-hero">
+    <h1>Träna på <em>IPSC</em><br>Reglerna</h1>
+    <p>Testa dina kunskaper om NROI Sveriges regelbok för enhandsvapen 2026. 20 slumpmässiga frågor per omgång.</p>
+    <div class="badge-row">
+      <div class="badge"><strong>300+</strong> frågor</div>
+      <div class="badge"><strong>20</strong> per omgång</div>
+      <div class="badge"><strong>12</strong> kapitel</div>
+    </div>
+    <button class="btn-start" id="btn-start">▶ Starta omgång</button>
+    <div class="last-result" id="last-result" style="display:none">
+      <div><div class="lr-label">Senaste</div><div class="lr-val" id="lr-pct">-</div></div>
+      <div class="lr-sep"></div>
+      <div><div class="lr-label">Rätt</div><div class="lr-val" id="lr-score">-</div></div>
+      <div class="lr-sep"></div>
+      <div><div class="lr-label">Omgångar</div><div class="lr-val" id="lr-total">-</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ VIEW -->
+<div class="view" id="view-quiz">
+  <div class="quiz-header">
+    <div class="q-counter">Fråga <span id="q-num">1</span> / 20</div>
+    <button class="btn-abort" id="btn-abort">✕ Avbryt</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="score-live" id="score-live"></div>
+  <div class="question-card" id="question-card">
+    <div class="q-ref" id="q-ref"></div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="explanation" id="explanation"></div>
+  <button class="btn-next" id="btn-next">Nästa fråga →</button>
+</div>
+
+<!-- RESULT VIEW -->
+<div class="view" id="view-result">
+  <div class="result-screen">
+    <h2>Omgång klar!</h2>
+    <div class="result-pct" id="res-pct">-</div>
+    <div class="result-sub" id="res-sub"></div>
+    <div class="result-actions">
+      <button class="btn-start" id="btn-restart">▶ Ny omgång</button>
+      <button class="btn-secondary" id="btn-home-from-result">← Hem</button>
+    </div>
+  </div>
+  <div class="wrong-list" id="wrong-list"></div>
+</div>
+
+<!-- STATS VIEW -->
+<div class="view" id="view-stats">
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="trend-section">
+    <h2>Trend – Procent rätt</h2>
+    <div class="chart-wrap" id="chart-wrap"></div>
+    <h2>Senaste omgångarna</h2>
+    <div class="chart-wrap">
+      <table class="sessions-table" id="sessions-table">
+        <thead><tr><th>#</th><th>Datum</th><th>Rätt</th><th>Procent</th></tr></thead>
+        <tbody id="sessions-body"></tbody>
+      </table>
+    </div>
+    <button class="clear-btn" id="clear-btn">Rensa all statistik</button>
+  </div>
+</div>
+
+<!-- ABORT MODAL -->
+<div class="modal-overlay" id="modal-abort">
+  <div class="modal">
+    <h3>Avbryt omgång?</h3>
+    <p>Om du avbryter sparas inga resultat för denna omgång. Dina tidigare omgångar påverkas inte.</p>
+    <div class="modal-btns">
+      <button class="btn-secondary" id="modal-cancel">Fortsätt</button>
+      <button class="btn-start" id="modal-confirm" style="padding:12px 28px">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  QUESTION BANK  (300+ questions from NROI 2026 rules)
+// ═══════════════════════════════════════════════════════
+const QUESTIONS = [
+  // ── KAP 1 – Stationsutformning ──────────────────────
+  {
+    ref:"1.1.1",
+    q:"Vilket är det primära kravet vid konstruktion, byggande och genomförande av IPSC-tävlingar?",
+    choices:["Att hålla låga kostnader","Att säkerhet alltid beaktas","Att maximera antalet deltagare","Att alla stationer är unika"],
+    correct:1,
+    exp:"Enligt regel 1.1.1 ska IPSC-tävlingar konstrueras, byggas och genomföras med vederbörlig hänsyn till säkerhet."
+  },
+  {
+    ref:"1.1.2",
+    q:"Vad ska stationer primärt pröva hos en skytt?",
+    choices:["Fysisk styrka","Uthållighet","Skjutskicklighet","Gymnastiska färdigheter"],
+    correct:2,
+    exp:"Regel 1.1.2 – Stationer ska utformas primärt för att pröva en skytts skjutskicklighet, inte deras fysiska styrka eller gymnastiska färdigheter."
+  },
+  {
+    ref:"1.1.3",
+    q:"Vad betyder 'DVC' i IPSC-sammanhang?",
+    choices:["Dynamisk, Varierad, Kompetitiv","Diligentia, Vis, Celeritas","Division, Vapen, Classifiers","Dynamisk, Vapen, Certifiering"],
+    correct:1,
+    exp:"DVC står för 'Diligentia, Vis, Celeritas' (Precision, Kraft och Snabbhet) – de tre likvärdiga beståndsdelarna i dynamiskt skytte."
+  },
+  {
+    ref:"1.1.3",
+    q:"Vilka tre element ska värderas lika i IPSC-tävlingar?",
+    choices:["Snabbhet, Säkerhet och Kostnad","Precision, Kraft och Snabbhet","Uthållighet, Styrka och Snabbhet","Teknik, Kraft och Säkerhet"],
+    correct:1,
+    exp:"Precision (Diligentia), Kraft (Vis) och Snabbhet (Celeritas) är likvärdiga beståndsdelar i dynamiskt skytte."
+  },
+  {
+    ref:"1.1.5",
+    q:"Vad innebär principen 'Fri stil' i IPSC-tävlingar?",
+    choices:["Skytten väljer kalibern fritt","Skytten löser utmaningen på valfritt sätt och beskjuter mål 'när de syns'","Skytten kan skjuta i vilken ordning han vill på alla tävlingsnivåer","Skytten slipper obligatoriska omladdningar på alla nivåer"],
+    correct:1,
+    exp:"Fri stil innebär att tävlande tillåts lösa den presenterade utmaningen på ett fritt sätt och beskjuta mål på 'närhelst de syns' basis."
+  },
+  {
+    ref:"1.1.5.1",
+    q:"På vilka tävlingsnivåer krävs det inte att man strikt följer regeln 'Fri stil'?",
+    choices:["Nivå 3 och 4","Nivå 4 och 5","Nivå 1 och 2","Alla nivåer"],
+    correct:2,
+    exp:"Enligt 1.1.5.1 krävs det inte att man strikt följer regeln Fri Stil på nivå 1- och nivå 2-tävlingar."
+  },
+  {
+    ref:"1.1.5.2",
+    q:"När en obligatorisk omladdning krävs på en station, när måste den genomföras?",
+    choices:["Valfri tidpunkt under stationen","Efter att skytten beskjutit sitt första mål och före att det sista målet beskjuts","Alltid i mitten av stationen","Innan Startsignalen ges"],
+    correct:1,
+    exp:"Obligatorisk omladdning måste genomföras efter att skytten beskjuter sitt första mål och före att det sista målet beskjuts."
+  },
+  {
+    ref:"1.2.1.1",
+    q:"Hur många patroner får en 'Kort station' maximalt kräva?",
+    choices:["8","10","12","16"],
+    correct:2,
+    exp:"Korta stationer får maximalt kräva 12 patroner att genomföra (regel 1.2.1.1)."
+  },
+  {
+    ref:"1.2.1.2",
+    q:"Hur många patroner får en 'Medelstor station' maximalt kräva?",
+    choices:["16","20","24","32"],
+    correct:2,
+    exp:"Medelstora stationer får maximalt kräva 24 patroner att genomföra (regel 1.2.1.2)."
+  },
+  {
+    ref:"1.2.1.3",
+    q:"Hur många patroner får en 'Lång station' maximalt kräva?",
+    choices:["24","28","32","40"],
+    correct:2,
+    exp:"Långa stationer får maximalt kräva 32 patroner att genomföra (regel 1.2.1.3)."
+  },
+  {
+    ref:"1.2.1.4",
+    q:"Vad är den godkända balansen för en IPSC-sanktionerad tävling avseende stationstyper?",
+    choices:["2 Korta: 2 Medelstora: 2 Långa","3 Korta: 2 Medelstora: 1 Lång","4 Korta: 2 Medelstora: 1 Lång","2 Korta: 3 Medelstora: 1 Lång"],
+    correct:1,
+    exp:"Den godkända balansen är tre (3) Korta stationer till två (2) Medelstora stationer till en (1) Lång station."
+  },
+  {
+    ref:"1.2.1.5",
+    q:"Hur stor andel av stationerna i en match bör inte kräva start med tomt patronläge?",
+    choices:["Mer än 50%","Max 25%","Max 10%","Ingen begränsning"],
+    correct:1,
+    exp:"Start med tomt patronläge bör inte krävas för mer än 25% av stationerna i en match."
+  },
+  {
+    ref:"1.2.1",
+    q:"Hur många poänggivande träffar får en stationsutformning maximalt kräva från en enda plats/vy?",
+    choices:["6","8","9","12"],
+    correct:2,
+    exp:"Stationsutformning får inte kräva fler än 9 poänggivande träffar från någon plats eller vy."
+  },
+  {
+    ref:"1.2.2.2",
+    q:"Vad är Shoot-off?",
+    choices:["Ett klassificeringstest för enskilda skyttar","En station som körs parallellt med matchen","Ett evenemang som genomförs separat från matchen där två skyttar tävlar simultant","En typ av lång station med metallmål"],
+    correct:2,
+    exp:"Shoot-off är ett evenemang som genomförs separat från matchen, där två utvalda skyttar beskjuter simultant två identiska och intilliggande målgrupper."
+  },
+  {
+    ref:"1.2.2.2",
+    q:"Hur många träffar får en Shoot-off-målgrupp maximalt kräva?",
+    choices:["8","10","12","16"],
+    correct:2,
+    exp:"En målgrupp i Shoot-off får inte kräva fler än 12 träffar."
+  },
+  {
+    ref:"1.3.3",
+    q:"Vem kan återkalla IPSC-sanktionering för en tävling?",
+    choices:["Vilken Range Officer som helst","Range Master för tävlingen","IPSC-president eller utsedd delegat","Match Director"],
+    correct:2,
+    exp:"IPSC-president, eller av honom utsedd delegat eller en funktionär inom det internationella förbundet, får återkalla IPSC-sanktionering."
+  },
+
+  // ── KAP 2 – Skjutbane- och stationskonstruktion ─────
+  {
+    ref:"2.1.1",
+    q:"Vems ansvar är det att säkerhetsöverväganden i konstruktionen och stationsbyggnad uppfylls?",
+    choices:["Range Officerns","Tävlandes","Matchorganisationens","NROI:s"],
+    correct:2,
+    exp:"Säkerhetsöverväganden i konstruktionen, fysisk stationsbyggnad och nedskrivna förutsättningar är matchorganisationens ansvar och underställda godkännande av Range Master (RM)."
+  },
+  {
+    ref:"2.1.2",
+    q:"Vad är den generella maximalt tillåtna mynningsriktningen (vinkeln) om inget annat specificeras?",
+    choices:["45 grader","60 grader","90 grader","180 grader"],
+    correct:2,
+    exp:"Den generella maximalt tillåtna mynningsriktningen är 90 grader i alla riktningar, mätt från skytten när denne är vänd mot mitten av stationen."
+  },
+  {
+    ref:"2.1.3",
+    q:"Vilket minsta avstånd ska tävlanden och funktionärer hålla till metallmål eller hårt skydd av metall när de beskjuts?",
+    choices:["3 meter","5 meter","7 meter","10 meter"],
+    correct:2,
+    exp:"Enligt regel 2.1.3 ska ett minimiavstånd av sju (7) meter upprätthållas till metallmål eller hårt skydd av metall när de beskjuts."
+  },
+  {
+    ref:"2.1.3",
+    q:"Om begränsningslinjer används för att begränsa närmandet till metallmål, hur långt från målen ska linjerna placeras?",
+    choices:["Minst 5 meter","Minst 7 meter","Minst 8 meter","Minst 10 meter"],
+    correct:2,
+    exp:"Begränsningslinjer ska placeras minst åtta (8) meter ifrån metallmålen, så att tävlanden oavsiktligt kan fela och fortfarande vara utanför minimiavståndet sju (7) meter."
+  },
+  {
+    ref:"2.1.7",
+    q:"Vilket fritt utrymme ska finnas mellan varje tävlande vid gemensamma skjutlinjer (Shoot-off)?",
+    choices:["1 meter","2 meter","3 meter","5 meter"],
+    correct:2,
+    exp:"Stationer för Shoot-off ska tillhandahålla ett fritt utrymme av minst tre (3) meter mellan varje tävlande."
+  },
+  {
+    ref:"2.1.8.4",
+    q:"Vilken maximal vinkel från vertikallinjen får fasta papperstavlor visas med?",
+    choices:["45 grader","60 grader","75 grader","90 grader"],
+    correct:3,
+    exp:"Fasta papperstavlor (inte aktiverbara) får inte visas med en större vinkel än 90 grader ifrån vertikallinjen (upprätt stående)."
+  },
+  {
+    ref:"2.2.1.4",
+    q:"Vilken minimal höjd ska begränsningslinjer ha över marken?",
+    choices:["0,5 cm","1 cm","2 cm","5 cm"],
+    correct:2,
+    exp:"Begränsningslinjer ska vara minst två (2) cm höga över marken."
+  },
+  {
+    ref:"2.2.1.4",
+    q:"Vilken minimal längd ska begränsningslinjer ha om de inte omgärdar hela skjutområdet?",
+    choices:["0,5 meter","1 meter","1,5 meter","2 meter"],
+    correct:2,
+    exp:"Om begränsningslinjer inte omgärdar hela det tillåtna skjutområdet ska de vara minst 1,5 meter i längd, men anses vara oändligt långa."
+  },
+  {
+    ref:"2.2.2",
+    q:"Vilken maximal höjd får hinder ha som tävlande ska ta sig över?",
+    choices:["1 meter","1,5 meter","2 meter","3 meter"],
+    correct:2,
+    exp:"Hinder som används på detta sätt får inte överstiga två (2) meter i höjd."
+  },
+  {
+    ref:"2.2.2",
+    q:"När ska hinder förses med klätterhjälpmedel för tävlande?",
+    choices:["Alltid","Om hindret är över 0,5 meter","Om hindret är över 1 meter","Om hindret är över 1,5 meter"],
+    correct:2,
+    exp:"Hinder över en (1) meter i höjd ska förses med klätterhjälpmedel för att assistera de tävlande."
+  },
+  {
+    ref:"2.2.2.3",
+    q:"Får tävlande prova hinder (t.ex. klätterbarriärer) innan de startar en station?",
+    choices:["Nej, aldrig","Ja, alltid","Bara på nivå 3 och högre","Bara om Range Master tillåter det"],
+    correct:1,
+    exp:"Tävlande måste tillåtas att prova sådana hinder före start på stationen (regel 2.2.2.3)."
+  },
+  {
+    ref:"2.2.3.1",
+    q:"En barriär som är högre än 1,8 meter anses sträcka sig hur högt?",
+    choices:["Upp till 2 meter","Upp till 3 meter","Oändligt högt","Upp till taket"],
+    correct:2,
+    exp:"Barriärer högre än 1,8 meter anses utsträckas uppåt mot himlen oändligt högt, undantaget barriärer på plattformar."
+  },
+  {
+    ref:"2.4.4",
+    q:"Vad är förbjudet att hantera i ett säkerhetsområde under ALLA omständigheter?",
+    choices:["Oladdat vapen","Tomma magasin","Blind ammunition och skarp ammunition","Hörselskydd"],
+    correct:2,
+    exp:"Blind ammunition och skarp ammunition, vare sig lösa patroner, i förpackning eller i påfyllda magasin/snabbladdare, får inte hanteras i ett säkerhetsområde."
+  },
+  {
+    ref:"2.4.3",
+    q:"Vilken av dessa aktiviteter är TILLÅTEN i säkerhetsområdet?",
+    choices:["Hantering av skarp ammunition","Lossande av skott","Övning av drag och hölstrande av oladdat vapen","Provskjutning"],
+    correct:2,
+    exp:"Tävlande tillåts att öva anläggning, drag, blindavfyra och hölstra oladdat vapen i säkerhetsområdet (2.4.3.2)."
+  },
+
+  // ── KAP 3 – Stationsinformation ─────────────────────
+  {
+    ref:"3.2.1",
+    q:"Vad måste finnas anslagen på varje station INNAN tävlingen börjar?",
+    choices:["En muntlig stationsbeskrivning","En skriftlig stationsbeskrivning godkänd av Range Master","En lista med deltagarnas namn","En karta över skjutbanan"],
+    correct:1,
+    exp:"En skriftlig stationsbeskrivning som överensstämmer med reglerna och är godkänd av Range Master ska finnas anslagen på varje station innan tävlingen börjar."
+  },
+  {
+    ref:"3.2.1",
+    q:"Vilken information MÅSTE ingå i den skriftliga stationsbeskrivningen?",
+    choices:["Stationens byggnadskostnad","Vapnets färdigläge och startposition","Deltagarnas klassificering","Vilken dag stationen byggs"],
+    correct:1,
+    exp:"Den skriftliga stationsbeskrivningen ska bland annat innehålla vapnets färdigläge, tävlandes färdigställning och startposition."
+  },
+  {
+    ref:"3.2.4",
+    q:"Vad ska tävlande få göra EFTER att stationsbeskrivningen lästs upp och frågor besvarats?",
+    choices:["Omedelbart börja tävla","Inspektera stationen ('walkthrough')","Rösta om stationens utformning","Hjälpa till att ställa in mål"],
+    correct:1,
+    exp:"De tävlande bör få inspektera stationen ('walkthrough'). Den tid som avsätts för detta måste anges av Range Officer och den bör vara lika lång för alla tävlande."
+  },
+  {
+    ref:"3.3.1",
+    q:"Kan tävlingsarrangörer genomdriva lokala regler vid IPSC-tävlingar?",
+    choices:["Ja, alltid","Ja, men bara om Range Master godkänner","Nej, utom för att uppfylla lagstiftning eller rättsligt prejudikat för regionen","Nej, aldrig"],
+    correct:2,
+    exp:"Tävlingsarrangörer kan inte genomdriva lokala regler, utom för att uppfylla lagstiftning eller rättsligt prejudikat för regionen."
+  },
+
+  // ── KAP 4 – Stationsutrustning ──────────────────────
+  {
+    ref:"4.1.1",
+    q:"Vilka mål får användas i IPSC-tävlingar för enhandsvapen?",
+    choices:["Valfria mål godkända av Range Master","Endast mål godkända av IPSC Världsmöte som uppfyller bilaga B och C","Alla kommersiellt tillgängliga skjutmål","Mål valda av tävlingsarrangören"],
+    correct:1,
+    exp:"Endast mål godkända av IPSC Världsmöte och vilka till fullo överensstämmer med specifikationerna i Bilagorna B och C får användas."
+  },
+  {
+    ref:"4.1.1.2",
+    q:"Vilka kombinationer av målstorlekar är TILLÅTNA i samma målgrupp?",
+    choices:["IPSC Target och IPSC Mini Target","IPSC Popper och IPSC Mini Popper","IPSC Target och IPSC Mini Popper","IPSC Mini Target och IPSC Popper"],
+    correct:2,
+    exp:"IPSC Target och Mini Popper, eller IPSC Mini Target och IPSC Popper är tillåtna. Däremot är IPSC Target + Mini Target, eller Popper + Mini Popper förbjudna i samma målgrupp."
+  },
+  {
+    ref:"4.1.2.1",
+    q:"Vilken färg måste den poänggivande ytan på IPSC Target och Mini Target normalt ha?",
+    choices:["Vit","Svart","Brun","Gul"],
+    correct:2,
+    exp:"Den poänggivande ytan av IPSC Target och Mini Target måste vara brunfärgad, utom när Range Master anser att bakgrunden kräver en annan färg."
+  },
+  {
+    ref:"4.1.3",
+    q:"Hur ska straffmål (No-shoots) vara utmärkta?",
+    choices:["Med en röd rand","Med ett tydligt kryss 'X' eller enfärgade med avvikande färg från poänggivande mål","Med blå färg","Med ett hål i mitten"],
+    correct:1,
+    exp:"Straffmål (No-shoots) måste vara klart utmärkta med ett tydligt kryss, 'X' eller enfärgade med enhetlig avvikande färg från poänggivande mål, genom hela matchen."
+  },
+  {
+    ref:"4.1.4.1",
+    q:"Vad innebär 'hårt skydd' (hard cover)?",
+    choices:["Skydd som skymmer målet delvis","Skydd som anbringas för att helt dölja hela eller en del av målet","Mjukt material framför målet","Naturliga hinder som träd och stenar"],
+    correct:1,
+    exp:"Skydd som anbringas för att helt dölja hela eller en del av målet ska anses vara 'hårt skydd' (hard cover)."
+  },
+  {
+    ref:"4.1.4.2",
+    q:"Vad händer om en kula passerar genom 'mjukt skydd' och träffar ett poänggivande mål?",
+    choices:["Träffen räknas inte","Träffen ger poäng","Skytten får ett procedurstraff","Stationen ska skjutas om"],
+    correct:1,
+    exp:"Kulor som passerat genom 'mjukt skydd' och träffar poänggivande mål ska ge poäng."
+  },
+  {
+    ref:"4.2.4",
+    q:"Får 'hårt skydd' helt dölja A-zonen på en delvis dold papperstavla?",
+    choices:["Ja, det är tillåtet","Nej, det är inte tillåtet","Ja, om Range Master godkänner det","Bara i Classifiers"],
+    correct:1,
+    exp:"Hårt skydd (eller överlappande strafftavlor) får INTE helt dölja A-zonen på en delvis dold papperstavla."
+  },
+  {
+    ref:"4.3.1.1",
+    q:"Vilka metallmål är uttryckligen förbjudna?",
+    choices:["Metallmål som är för tunga","Metallmål och straffmål som kan vrida sig eller vända sidan mot skytten vid träff","Metallmål utan kalibreringsszon","Metallmål av aluminium"],
+    correct:1,
+    exp:"Metallmål och straffmål som kan vrida sig eller vända sidan mot skytten vid träff är uttryckligen förbjudna."
+  },
+  {
+    ref:"4.3.3.2",
+    q:"Ska IPSC Plates (metallplåtar) kalibreras?",
+    choices:["Ja, alltid","Ja, en gång per tävlingsdag","Nej, de ska inte kalibreras och kan inte begäras få kalibrerade","Bara på nivå 3 och högre"],
+    correct:2,
+    exp:"IPSC Plates erkänner inte kraft och ska inte kalibreras och kan inte begäras få kalibrerade."
+  },
+  {
+    ref:"4.3.3.3",
+    q:"Kan IPSC Plates användas ensamma (utan andra poänggivande mål) i en station?",
+    choices:["Ja","Nej, åtminstone en godkänd poänggivande papperstavla eller IPSC Popper måste inkluderas","Ja, om Range Master godkänner","Ja, på nivå 1-tävlingar"],
+    correct:1,
+    exp:"IPSC Plates får inte användas ensamma i någon station. Åtminstone en godkänd poänggivande papperstavla eller poänggivande IPSC Popper måste inkluderas i varje station."
+  },
+  {
+    ref:"4.5.1",
+    q:"Får sönderfallande mål som lerduvor användas i IPSC-tävlingar med enhandsvapen?",
+    choices:["Ja, alltid","Ja, bara på nivå 1 och 2","Nej, det är förbjudet","Ja, om Range Master godkänner"],
+    correct:2,
+    exp:"Sönderfallande (krossbara) mål som lerduvor eller kakel får inte användas för IPSC-tävlingar med enhandsvapen."
+  },
+
+  // ── KAP 5 – Tävlandes utrustning ────────────────────
+  {
+    ref:"5.1.2",
+    q:"Vilken är den minsta patronstorleken för enhandsvapen i IPSC-tävlingar?",
+    choices:["7,65x17 mm","9x17 mm","9x19 mm","10x22 mm"],
+    correct:2,
+    exp:"Den minsta patronstorleken för enhandsvapen i IPSC-tävlingar är 9x19 mm. Minsta kuldiameter är 9 mm (.354 tum)."
+  },
+  {
+    ref:"5.1.3.3",
+    q:"Är laserriktmedel tillåtna på IPSC-tävlingar?",
+    choices:["Ja, i alla divisioner","Ja, bara i Open","Nej, de är inte tillåtna","Ja, om Range Master godkänner"],
+    correct:2,
+    exp:"Laserriktmedel är inte tillåtna på IPSC-tävlingar (regel 5.1.3.3)."
+  },
+  {
+    ref:"5.1.5",
+    q:"Vad gäller för avtryckare eller avtryckarsko som går utanför varbygelns profil?",
+    choices:["Det är tillåtet i Open","De är uttryckligen förbjudna","Det är tillåtet om Range Master godkänner","Det är tillåtet i Classic Division"],
+    correct:1,
+    exp:"Avtryckare och/eller avtryckarsko som går utanför varbygelns profil är uttryckligen förbjudna."
+  },
+  {
+    ref:"5.1.7",
+    q:"Vad måste en tävlande göra om hen vill byta till ett ersättningsvapen under tävlingen?",
+    choices:["Kan byta fritt utan att fråga","Måste begära tillstånd av Range Master","Måste informera sin patrull","Måste invänta nästa station"],
+    correct:1,
+    exp:"Om ursprungliga vapen bli obrukbara eller osäkra, måste den tävlande begära tillstånd av Range Master innan ersättningsvapnet används."
+  },
+  {
+    ref:"5.1.9",
+    q:"Hur många vapen får en tävlande bära under en station?",
+    choices:["Max två","Max tre","Bara ett","Beror på division"],
+    correct:2,
+    exp:"En tävlande får aldrig använda eller bära mer än ett vapen under en station."
+  },
+  {
+    ref:"5.1.10",
+    q:"Är vapen med axelstöd tillåtna i IPSC-tävlingar för enhandsvapen?",
+    choices:["Ja, i Open-divisionen","Ja, om de är godkända av Range Master","Nej, de är förbjudna","Ja, på nivå 1-tävlingar"],
+    correct:2,
+    exp:"Vapen med axelstöd och/eller framstock i någon form är förbjudna (5.1.10)."
+  },
+  {
+    ref:"5.1.11",
+    q:"Är helautomatisk eld tillåten i IPSC-tävlingar?",
+    choices:["Ja, i Open-divisionen","Ja, om kraftfaktorn uppnås","Nej, vapen med burst eller helautomatisk eld är förbjudna","Ja, med Range Masters tillstånd"],
+    correct:2,
+    exp:"Vapen som kan avge skurar ('burst') och/eller helautomatisk eld är förbjudna."
+  },
+  {
+    ref:"5.1.12",
+    q:"Är enhandsvapen med mer än en pipa tillåtna?",
+    choices:["Ja, i Classic Division","Nej, inte tillåtna","Ja, i Open Division","Ja, om de passar i lådtestet"],
+    correct:1,
+    exp:"Enhandsvapen med mer än en pipa är inte tillåtna."
+  },
+  {
+    ref:"5.2.1",
+    q:"Hur ska enhandsvapen bäras utanför säkerhetsområde och station?",
+    choices:["Laddat i hölster","Oladdat i vapenfodral, väska eller hölster fastsatt på bältet","I handen utan hölster","Fritt i axelremsväska"],
+    correct:1,
+    exp:"Enhandsvapen måste bäras oladdat, i vapenfodral, väska eller i ett hölster ordentligt fastsatt på den tävlandes bälte."
+  },
+  {
+    ref:"5.2.1.2",
+    q:"Vilket krav ställs på vapen burna i hölster avseende magasin och hane?",
+    choices:["Vapnet ska vara laddat och hanen spänd","Tom magasinsbrunn och hanen/slagstiftet nedfälld (avspänd)","Vapnet ska ha säkringen tillslagen","Magasinet ska sitta kvar men vara tomt"],
+    correct:1,
+    exp:"Vapen burna i hölster måste ha tom magasinsbrunn och hanen eller slagstiftet måste vara nedfälld (avspänd, slackad)."
+  },
+  {
+    ref:"5.2.2",
+    q:"Vad innebär ordet 'hantera' ett vapen i IPSC-reglerna?",
+    choices:["Bara att skjuta med det","Bara att ladda det","Hölstring eller borttagning ur hölster, ta på sig eller ta av sig vapnet medan det är helt eller delvis hölstrat","Rengöring och underhåll av vapnet"],
+    correct:2,
+    exp:"'Hantera' omfattar hölstring eller borttagning ur hölster av ett skjutvapen, och/eller ta på sig eller ta av sig vapnet medan det är helt eller delvis hölstrat."
+  },
+  {
+    ref:"5.2.3",
+    q:"Hur ska bältet som bär upp hölstret normalt bäras?",
+    choices:["På höftpartiet","Vid midjehöjd","Fritt valbart av tävlanden","Under jackan"],
+    correct:1,
+    exp:"Om inget annat specificeras ska bältet bäras vid midjehöjd och permanent fixeras eller fästas genom minst tre bälteshållor."
+  },
+  {
+    ref:"5.2.7.3",
+    q:"Hur långt från tävlandes fötter får hölstrade vapnets mynning maximalt peka?",
+    choices:["Obegränsat nedåt","Inte mer än 0,5 meter","Inte mer än 1 meter","Inte mer än 2 meter"],
+    correct:2,
+    exp:"Ett hölster som tillåter ett hölstrat vapens mynning att peka mot en punkt längre än en (1) meter från den tävlandes fötter är otillåtet."
+  },
+  {
+    ref:"5.4.1",
+    q:"Är ögonskydd och hörselskydd obligatoriska i Sverige?",
+    choices:["Nej, de är frivilliga","Ja, sedan 1992 är de obligatoriska i Sverige","Bara på nivå 3 och högre tävlingar","Bara på inomhusbanor"],
+    correct:1,
+    exp:"IPSC Sverige har beslutat att ögon- och hörselskydd är obligatoriska i Sverige sedan 1992."
+  },
+  {
+    ref:"5.4.3",
+    q:"Vad ska Range Officer göra om en skytt förlorat sina skydd under genomförandet av en station?",
+    choices:["Låta skytten fortsätta","Omedelbart stoppa skytten. Skytten ska sedan skjuta om stationen","Ge skytten ett procedurstraff","Diskvalificera skytten"],
+    correct:1,
+    exp:"RO ska omedelbart stoppa skytten. Skytten ska sedan skjuta om stationen efter att skydden blivit återställda på rätt sätt."
+  },
+  {
+    ref:"5.5.4",
+    q:"Vilken typ av ammunition är förbjuden i IPSC-tävlingar?",
+    choices:["Jackade kulor","Hollowpoint-ammunition","Pansarbrytande, brand- eller spårljusammunition","Handladdad ammunition"],
+    correct:2,
+    exp:"Pansarbrytande, brand- eller spårljusammunition är förbjudna i IPSC-tävlingar."
+  },
+  {
+    ref:"5.5.5",
+    q:"Är ammunition som avfyrar mer än en kula från en patron tillåten?",
+    choices:["Ja, hagel är tillåtet","Nej, det är förbjudet","Ja, i Open Division","Ja, om kalibreringen uppnås"],
+    correct:1,
+    exp:"Ammunition som avfyrar mer än en kula eller poänggivande projektil från en enstaka patron är förbjuden."
+  },
+  {
+    ref:"5.6.1.1",
+    q:"Vad kallas den kraftfaktor som krävs för att räkna en tävlandes poäng i tävlingen?",
+    choices:["Minor","Major","Standard","Base"],
+    correct:0,
+    exp:"Kraftfaktorn som krävs för att kunna räkna en tävlandes poäng i tävlingen kallas 'Minor'."
+  },
+  {
+    ref:"5.6.1.2",
+    q:"Vad ger kraftfaktor 'Major' för fördel?",
+    choices:["Fler tillåtna patroner i magasinet","Högre poängvärden för perifera träffar på papperstavlor","Lägre minimikrav för säkerhet","Tillåtelse att använda optiska sikten"],
+    correct:1,
+    exp:"Major-faktorn ger den tävlande högre poängvärden för perifera träffar på papperstavlor."
+  },
+  {
+    ref:"5.6.3.5",
+    q:"Hur beräknas kraftfaktorn (PF)?",
+    choices:["Kulvikt (gram) × hastighet (m/s) / 100","Kulvikt (grains) × snitthastighet (fps) / 1000","Patronvikt (gram) × hastighet (m/s) / 1000","Kalibern (mm) × hastighet (fps) / 100"],
+    correct:1,
+    exp:"PF = Kulvikt (grains) multiplicerat med snitthastighet (i fot per sekund) dividerat med 1000."
+  },
+  {
+    ref:"5.6.3.3",
+    q:"Hur många patroner tas från tävlanden för kronograftest?",
+    choices:["3","5","6","8"],
+    correct:3,
+    exp:"Till en början tas åtta (8) patroner ifrån varje tävlande för kronograftest vid tid och plats som bestäms av tävlingsledningen."
+  },
+  {
+    ref:"5.6.3.3",
+    q:"Hur presenteras slutresultatet av kraftfaktorsberäkningarna?",
+    choices:["Med två decimaler","Med en decimal","Bara med heltal (t.ex. 124,99999 = 124)","Med tre decimaler"],
+    correct:2,
+    exp:"Slutresultatet av beräkningarna ska redovisas med heltal (till exempel 124,99999 är 124, inte 125 i IPSC-sammanhang)."
+  },
+  {
+    ref:"5.7.1",
+    q:"Vad får en tävlande använda för att rätta till ett vapenfel under skjutmomentet?",
+    choices:["Valfria verktyg","Stänger och andra verktyg om nödvändigt","Inga stänger eller andra verktyg","Bara händerna om vapnet är laddat"],
+    correct:2,
+    exp:"Skytten får inte använda stänger eller andra verktyg för att rätta till felet. Överträdelse medför att resultatet för stationen sätts till noll (0)."
+  },
+  {
+    ref:"5.7.3",
+    q:"Inom hur lång tid måste ett vapenfel åtgärdas innan skytten ska avbryta och kontakta Range Officer?",
+    choices:["30 sekunder","1 minut","2 minuter","5 minuter"],
+    correct:2,
+    exp:"I fall ett vapenfel inte kan åtgärdas av den tävlande inom 2 minuter ska skytten hålla vapnet säkert och anmäla till Range Officer."
+  },
+  {
+    ref:"5.7.5",
+    q:"Kan en skytt skjuta om en station om vapnet haft en felfunktion?",
+    choices:["Ja, alltid","Ja, om Range Master godkänner","Nej, skytten tillåts inte skjuta om stationen","Ja, en gång per tävling"],
+    correct:2,
+    exp:"När ett vapen har felat ska skytten inte tillåtas skjuta om stationen. Detta gäller även när ett vapen förklaras funktionsodugligt."
+  },
+
+  // ── KAP 6 – Tävlingsstruktur ────────────────────────
+  {
+    ref:"6.1.1",
+    q:"Vad är ett 'Skjutmoment' (Course of Fire)?",
+    choices:["En hel tävlingsdag","En enskilt tidtagen och protokollförd IPSC-skytteutmaning","En matchs alla stationer sammansatta","En Shoot-off-omgång"],
+    correct:1,
+    exp:"Ett Skjutmoment (Course of Fire) är en enskilt tidtagen och protokollförd IPSC-skytteutmaning, utformad i enlighet med IPSC-principer."
+  },
+  {
+    ref:"6.1.3",
+    q:"Hur många stationer måste en tävling (Match) minst bestå av?",
+    choices:["1","2","3","5"],
+    correct:2,
+    exp:"En tävling består av minst 3 stationer där alla stationer använder samma typ av vapen."
+  },
+  {
+    ref:"6.2.3",
+    q:"Vad ska alla skyttar deklarera INNAN tävlingen börjar?",
+    choices:["Vilken patron de ska använda","I vilken division de vill tävla","Hur lång erfarenhet de har","Vilket vapen de använder"],
+    correct:1,
+    exp:"Innan tävlingen börjar ska alla skyttar deklarera i vilken division man vill tävla för resultat."
+  },
+  {
+    ref:"6.2.4",
+    q:"Kan en tävlande delta i fler än en division?",
+    choices:["Ja, utan begränsning","Ja, med Match Directors medgivande, men tävlar för resultat bara i en division","Nej, alltid bara en","Ja, om Range Master godkänner"],
+    correct:1,
+    exp:"Under förutsättning att medgivande inhämtats från Match Director kan en tävlande delta i fler än en division, men tävlar för resultat bara i en."
+  },
+  {
+    ref:"6.3.1",
+    q:"Hur många kategorier kan en tävlande deklarera för en tävling?",
+    choices:["Obegränsat","Max tre","Bara en","Max två"],
+    correct:2,
+    exp:"En tävlande kan endast deklarera en kategori för en tävling eller turnering."
+  },
+  {
+    ref:"6.4.3",
+    q:"Hur många medlemmar består normalt ett lag av (utom Familjelag)?",
+    choices:["Max 3","Max 4","Max 5","Max 6"],
+    correct:1,
+    exp:"Med undantag för Familjelag, består lag av maximalt fyra (4) medlemmar, men bara de tre (3) högsta resultaten används för lagresultatet."
+  },
+  {
+    ref:"6.5.1",
+    q:"Hur lång tid måste en tävlande ha bott i en region för att räknas som permanent bosatt?",
+    choices:["90 dagar under senaste 12 månaderna","183 dagar under senaste 12 månaderna","6 månader i följd","1 år"],
+    correct:1,
+    exp:"Med permanent bosatt förstås den region där en medlem varit bosatt i minst 183 dagar av de senaste tolv (12) månaderna."
+  },
+  {
+    ref:"6.6.1",
+    q:"Vad händer om en tävlande inte är närvarande på den fastlagda tiden för en station utan specialtillstånd?",
+    choices:["Skytten får skjuta stationen senare","Skytten får noll poäng för stationen","Skytten diskvalificeras","Skytten får ett procedurstraff"],
+    correct:1,
+    exp:"En tävlande som inte är närvarande på den fastlagda tiden för varje station kan inte genomföra stationen utan särskilt tillstånd. Resultatet för stationen sätts till noll."
+  },
+
+  // ── KAP 7 – Tävlingsorganisation ────────────────────
+  {
+    ref:"7.1.1",
+    q:"Vad är Range Officers (RO) primära uppgift?",
+    choices:["Att konstruera stationer","Att ge skjutplatskommandon och övervaka tävlandes säkerhet och uppträdande","Att administrera tävlingsresultat","Att köpa in utrustning"],
+    correct:1,
+    exp:"Range Officer ger skjutplatskommandon, övervakar den tävlandes uppträdande och noga skyttens säkerhetsmässiga uppträdande."
+  },
+  {
+    ref:"7.1.5",
+    q:"Vem har ansvar för hela skjutområdets säkerhet och att stationer är säkert byggda?",
+    choices:["Match Director","Stats Officer","Range Master","Chief Range Officer"],
+    correct:2,
+    exp:"Range Master är funktionär med ansvar över alla funktionärer och aktiviteter, ansvarig för hela skjutområdets säkerhet och att stationer är säkert byggda."
+  },
+  {
+    ref:"7.3.3",
+    q:"Får en person som tjänstgör som matchfunktionär ha ett hölstrat vapen när denne tidtar en tävlande?",
+    choices:["Ja, alltid","Ja, om vapnet är oladdat","Nej, inte när de tidtar och följer tävlanden","Ja, på nivå 1 och 2"],
+    correct:2,
+    exp:"En person som tjänstgör som matchfunktionär får inte ha ett hölstrat vapen när denne följer och tidtar en tävlande under dennes genomförande av en station."
+  },
+
+  // ── KAP 8 – Skjutmomentet ───────────────────────────
+  {
+    ref:"8.1.1.1",
+    q:"Är Enkelfunktions-revolvrar (Single Action Only) tillåtna på IPSC-tävlingar?",
+    choices:["Ja, i Revolver Division","Ja, med Range Masters tillstånd","Nej, de är inte tillåtna","Ja, på nivå 1-tävlingar"],
+    correct:2,
+    exp:"'Enkelfunktion' (Single Action Only) revolvrar är INTE tillåtna på IPSC-tävlingar."
+  },
+  {
+    ref:"8.1.2.1",
+    q:"Vilket är färdigläget för en Enkelfunktions (SA) halvautomatisk pistol?",
+    choices:["Patronläget laddat, hanen nedfälld","Patronläget tomt, hanen spänd","Patronläget laddat, hanen spänd med yttre säkring tillslagen","Patronläget laddat, hanen spänd utan säkring"],
+    correct:2,
+    exp:"SA: Patronläget laddat, hanen spänd med yttre säkring tillslagen."
+  },
+  {
+    ref:"8.1.2.2",
+    q:"Vilket är färdigläget för en Dubbelfunktions (DA) halvautomatisk pistol?",
+    choices:["Patronläget laddat, hanen spänd","Patronläget laddat, hanen fullt nere eller slackad med decocker","Patronläget tomt, hanen nedfälld","Patronläget tomt, hanen spänd"],
+    correct:1,
+    exp:"DA: Patronläget laddat, hanen fullt nere eller slackad med hanavspännare (decocker)."
+  },
+  {
+    ref:"8.1.3",
+    q:"Om stationsbeskrivningen kräver start med tomt patronläge för halvautomatisk pistol, vad ska manteln vara?",
+    choices:["Låst bakåt","I sitt bakre läge med hanen spänd","I sitt FRÄMRE läge och hanen (om sådan finns) helt slackad","Låst i framåt läge med säkringen på"],
+    correct:2,
+    exp:"Om start med tomt patronläge krävs ska manteln vara i sitt FRÄMRE läge och hanen (om sådan finns) helt slackad."
+  },
+  {
+    ref:"8.2.5",
+    q:"Kan en station KRÄVA att tävlanden hölstrar vapnet efter startsignalen?",
+    choices:["Ja, alltid","Ja, om Range Master godkänner","Nej, aldrig","Ja, på Classifiers"],
+    correct:2,
+    exp:"En station får ALDRIG kräva att den tävlande hölstrar sitt vapen efter startsignalen. Tävlanden FÅR dock hölstra om det kan göras säkert."
+  },
+  {
+    ref:"8.3.1",
+    q:"Vad innebär kommandot 'Load and Make Ready'?",
+    choices:["Att matchen är slut","Att skjutmomentet på stationen inletts – skytten ska ladda och förbereda vapnet","Att skytten ska gå till safety area","Att skytten ska visa vapnet för RO"],
+    correct:1,
+    exp:"'Load and Make Ready' innebär att skjutmomentet på stationen inletts. Under direkt uppsikt av RO ska den tävlande ordna vapnet i enlighet med den skrivna stationsbeskrivningen."
+  },
+  {
+    ref:"8.3.2",
+    q:"Vad indikerar frånvaron av ett nekande svar på kommandot 'Are you ready?'?",
+    choices:["Att skytten inte förstår kommandot","Att skytten är klar att fortsätta och till fullo förstår kraven","Att skytten vill ha en omskjutning","Att skytten har ett vapenfel"],
+    correct:1,
+    exp:"Frånvaro av nekande svar från skytten indikerar att han till fullo förstår kraven som skjutmomentet ställer och att han är redo att fortsätta."
+  },
+  {
+    ref:"8.3.3",
+    q:"Hur länge efter kommandot 'Standby' ska startsignalen normalt ges?",
+    choices:["Omedelbart","Inom 1–4 sekunder","Inom 5–10 sekunder","Exakt 3 sekunder"],
+    correct:1,
+    exp:"Kommandot 'Standby' bör följas av startsignal inom en (1) till fyra (4) sekunder."
+  },
+  {
+    ref:"8.3.4.1",
+    q:"Vad ska Range Officer göra om en tävlande startar INNAN startsignalen (tjuvstart)?",
+    choices:["Diskvalificera skytten","Ge skytten ett procedurstraff","Snarast stoppa skytten och starta om stationen när den blivit återställd","Låta skytten fortsätta"],
+    correct:2,
+    exp:"I fall att den tävlande börjar skjuta innan startsignal (tjuvstart) ska RO snarast stoppa skytten, för att åter starta honom/henne när stationen blivit återställd."
+  },
+  {
+    ref:"8.3.6",
+    q:"Hur ska en halvautomatisk pistol uppvisas på kommandot 'Unload and Show Clear'?",
+    choices:["Med magasinet kvar men patronläget tomt","Med magasinet borttaget, manteln låst bakåt och patronläget tomt","Med hanen spänd och säkringen på","Med manteln i framläge"],
+    correct:1,
+    exp:"Halvautomatiska pistoler ska uppvisas med magasinet borttaget, manteln låst eller hållen i bakersta läget och patronläget tomt."
+  },
+  {
+    ref:"8.3.7.1",
+    q:"Hur ska en halvautomatisk pistol hanteras på kommandot 'If clear, Hammer down, Holster'?",
+    choices:["Hälsa hanen och hölstra direkt","Släpp fram manteln fullt, fäll hanen med AVTRYCKAREN, sedan hölstra","Fäll hanen manuellt och hölstra","Ta ut magasinet och hölstra"],
+    correct:1,
+    exp:"Halvautomatiska pistoler – släpp fram manteln fullt, fäll hanen med avtryckaren (utan att röra hanen eller hanavspännaren om det finns en sådan)."
+  },
+  {
+    ref:"8.3.8",
+    q:"När får tävlande och tävlingsfunktionärer gå fram till eller iväg från skjutplatsen?",
+    choices:["Direkt efter sista skottet","Efter att RO gett kommandot 'Range is clear'","Direkt efter hölstrande","När skytten plockar upp sina tomhylsor"],
+    correct:1,
+    exp:"Tävlande eller tävlingsfunktionärer får inte gå fram till eller iväg från skjutplatsen förrän kommandot 'Range is clear' getts av Range Officer."
+  },
+  {
+    ref:"8.4.1",
+    q:"Vad ska skyttens fingrar vara under omladdning, laddning eller patron ur?",
+    choices:["Innanför varbygeln","Synligt utanför varbygeln","Valfritt läge","Det finns inga krav"],
+    correct:1,
+    exp:"Vid omladdning, laddning eller patron ur ska skyttens fingrar vara synligt utanför varbygeln, utom när det är uttryckligen tillåtet."
+  },
+  {
+    ref:"8.5.1",
+    q:"Vad definieras som 'förflyttning' i IPSC-reglerna?",
+    choices:["Endast löpande i tävlingsriktning","Att förflytta sig mer än ett steg, eller ändra skjutställning","Att byta skjutplats","Varje rörelse under skjutmomentet"],
+    correct:1,
+    exp:"'Förflyttning' definieras som att förflytta sig mer än ett steg i någon riktning, eller ändring av skjutställning."
+  },
+  {
+    ref:"8.6.1",
+    q:"Kan Range Officer ge säkerhetsvarningar till en tävlande under genomförandet av en station?",
+    choices:["Nej, aldrig","Ja, av säkerhetsskäl, men sådana varningar är aldrig skäl för omskjutning","Ja, och det ger alltid rätt till omskjutning","Bara om skytten begär det"],
+    correct:1,
+    exp:"Alla Range Officer på stationen får, av säkerhetsskäl, när som helst bistå med säkerhetsvarningar till en tävlande. Sådana varningar ska aldrig vara skäl för en omskjutning."
+  },
+  {
+    ref:"8.7.1",
+    q:"Vad händer om en tävlande tar siktbild eller blindavfyrar FÖRE startsignal?",
+    choices:["Diskvalifikation direkt","Varning vid första tillfället, sedan procedurstraff vid efterföljande tillfällen","Procedurstraff direkt","Ingenting – det är tillåtet"],
+    correct:1,
+    exp:"Överträdelse ska medföra varning vid första tillfället, sedan ett procedurstraff för varje efterföljande tillfälle i samma tävling."
+  },
+
+  // ── KAP 9 – Poängberäkning ──────────────────────────
+  {
+    ref:"9.1.1",
+    q:"Hur nära poäng- eller straffgivande mål får tävlande gå utan tillstånd av Range Officer?",
+    choices:["0,5 meter","1 meter","2 meter","3 meter"],
+    correct:1,
+    exp:"Tävlande får inte gå närmare poäng- eller straffgivande mål, än en (1) meter utan tillstånd av Range Officer."
+  },
+  {
+    ref:"9.1.4",
+    q:"Är omarkerade pappersmål ett 'fel i stationsutrustning' (equipment failure)?",
+    choices:["Ja, alltid","Nej, omarkerade pappersmål är inte fel på stationsutrustning","Ja, om de tillhör ett straffmål","Bara på nivå 3 och högre"],
+    correct:1,
+    exp:"Omarkerade pappersmål är inte fel på stationsutrustning (regel 9.1.4)."
+  },
+  {
+    ref:"9.2.1",
+    q:"Vad innebär 'Comstock-räkning'?",
+    choices:["Fast antal skott, begränsad tid","Obegränsad skjuttid, obegränsat antal patroner, fastställt antal träffar per tavla","Minst antal skott, maximal hastighet","Tidsbaserad poäng"],
+    correct:1,
+    exp:"Comstock-räkning innebär obegränsad skjuttid som stannar vid sista skottet, och obegränsat antal patroner med fastställt antal träffar per tavla som ska poängräknas."
+  },
+  {
+    ref:"9.4.2",
+    q:"Hur mycket straffas varje träff på en pappers no-shoot med?",
+    choices:["Minus 5 poäng","Minus 10 poäng","Minus 15 poäng","Minus 20 poäng"],
+    correct:1,
+    exp:"Varje träff synlig på poänggivande yta på pappers no-shoot ska bestraffas med minus 10 poäng. Upp till maximalt två (2) träffar per no-shoot."
+  },
+  {
+    ref:"9.4.4",
+    q:"Hur många poäng dras av för varje miss?",
+    choices:["Minus 5 poäng","Minus 10 poäng","Minus 15 poäng","Inga poäng dras av"],
+    correct:1,
+    exp:"Alla missar ska bestraffas med minus 10 poäng med undantag för försvinnande mål."
+  },
+  {
+    ref:"9.5.1",
+    q:"Hur många träffar ger poäng på en papperstavla?",
+    choices:["Bara den bästa träffen","De två bästa träffarna","Alla träffar","Max tre träffar"],
+    correct:1,
+    exp:"Alla poänggivande papperstavlor ska beskjutas med minst ett skott var, de två bästa träffarna ger poäng."
+  },
+  {
+    ref:"9.5.2",
+    q:"Om kuldiametern nuddar linjen mellan två poängzoner – vilken poäng räknas?",
+    choices:["Lägre värdet","Genomsnittet av de två zonerna","Högre värdet","Nollpoäng"],
+    correct:2,
+    exp:"Om kuldiametern på någon träff nuddar linjen mellan två poängzoner ska träffen räknas som det högre värdet."
+  },
+  {
+    ref:"9.5.5",
+    q:"Vad är minimum poäng man kan uppnå på en station?",
+    choices:["Negativt (inga begränsning)","Noll","Minus 10","Beror på antal miss"],
+    correct:1,
+    exp:"Minsta poäng som kan uppnås på en station är noll."
+  },
+  {
+    ref:"9.5.6",
+    q:"Vad händer om tävlanden misslyckas med att beskjuta ett poänggivande mål med minst ett skott?",
+    choices:["Bara missarna räknas","Procedurstraff per mål plus missar","Diskvalifikation","Stationen skjuts om"],
+    correct:1,
+    exp:"Om en tävlande misslyckas med att skjuta mot framsidan av ett mål ska den tävlande få ett procedurstraff för varje mål, samt tillämpbara straff för missar."
+  },
+  {
+    ref:"9.6.4",
+    q:"När måste invändningar mot poängsättning riktas till funktionären?",
+    choices:["Inom en timme","Innan målet målas, klistras eller reses","Innan skytten lämnar stationen","Senast nästa dag"],
+    correct:1,
+    exp:"Alla invändningar ska riktas till funktionären INNAN målet målas, klistras eller reses. Ifrågasättande efter detta accepteras inte."
+  },
+  {
+    ref:"9.6.6",
+    q:"Kan Range Masters beslut om poängsättning överklagas vidare?",
+    choices:["Ja, till IPSC-president","Ja, till Tävlingsjuryn","Nej, Range Masters beslut är slutgiltigt","Ja, till Match Director"],
+    correct:2,
+    exp:"Range Master:s beslut angående en poängsättning eller ett poängstraff är slutgiltigt. Inga ytterligare överklaganden är tillåtna."
+  },
+  {
+    ref:"9.7.4",
+    q:"Vad utgör ett undertecknat resultatprotokoll?",
+    choices:["Bara ett utkast som kan ändras fritt","Ett slutgiltigt bevis på att stationen genomförts och poängen är riktiga och obestridda","En preliminär lista","En intern anteckning för RO"],
+    correct:1,
+    exp:"Ett resultatprotokoll som undertecknats av både Range Officer och tävlande utgör ett slutgiltigt bevis på att stationen genomförts och att tid, poäng och straff är riktiga och obestridda."
+  },
+  {
+    ref:"9.8.3",
+    q:"Inom hur lång tid måste en tävlande protestera mot provisoriska resultat?",
+    choices:["30 minuter","1 timme","3 timmar","24 timmar"],
+    correct:1,
+    exp:"Om en tävlande upptäcker fel i de provisoriska resultaten, måste denne protestera hos ansvarig Stats Officer (SO) inom en (1) timme efter att resultaten faktiskt anslagits."
+  },
+
+  // ── KAP 10 – Straff och Diskvalifikationer ───────────
+  {
+    ref:"10.1.2",
+    q:"Hur mycket är ett procedurstraff?",
+    choices:["Minus 5 poäng","Minus 10 poäng","Minus 15 poäng","Minus 20 poäng"],
+    correct:1,
+    exp:"Procedurstraff ska sättas till minus tio (−10) poäng per straff."
+  },
+  {
+    ref:"10.2.1",
+    q:"Hur många procedurstraff erhåller en tävlande som överträder en begränsningslinje OCH skjuter under överträdelsen?",
+    choices:["Inga om det var oavsiktligt","Ett (1) procedurstraff per gång","Tre procedurstraff totalt","Diskvalificering direkt"],
+    correct:1,
+    exp:"Om en tävlande låter någon del av sin kropp vidröra marken bortom en begränsningslinje och skjuter under överträdelsen, ska den tävlande få ett (1) procedurstraff för varje gång."
+  },
+  {
+    ref:"10.2.4",
+    q:"Vad händer om en tävlande inte utför ett obligatoriskt magasinsbyte?",
+    choices:["Stationen skjuts om","Diskvalifikation","Ett (1) procedurstraff för varje skott avlossat i omgången tills omladdning utförs","Stationens resultat sätts till noll"],
+    correct:2,
+    exp:"En tävlande som inte utför ett obligatoriskt magasinsbyte ska få ett (1) procedurstraff för varje skott avlossat i en omgång, efter att punkten passerats, tills omladdning utförs."
+  },
+  {
+    ref:"10.2.6",
+    q:"Vad är 'creeping' (smygrörelse) och vad är straffet?",
+    choices:["Att sikta för länge – minus 5 poäng","Att långsamt röra sig mot en mer fördelaktig position efter 'Standby' och före startsignal – ett procedurstraff","Att skjuta för snabbt – tre procedurstraff","Att lämna skjutplatsen – diskvalifikation"],
+    correct:1,
+    exp:"Creeping innebär att tävlanden smyger händerna mot vapnet eller rör sig till en mer fördelaktig position efter 'Standby' och före startsignal. Straffet är ett (1) procedurstraff."
+  },
+  {
+    ref:"10.2.11",
+    q:"Vad är straffet om en tävlande avfyrar skott ÖVER en barriär konstruerad till minst 1,8 meter?",
+    choices:["Inga straff","Varning","Ett procedurstraff per avlossat skott","Diskvalifikation"],
+    correct:2,
+    exp:"En tävlande som avfyrar skott över en barriär konstruerad till en höjd av minst 1,8 meter ska få ett procedurstraff för varje avlossat skott."
+  },
+  {
+    ref:"10.4.2",
+    q:"Vad är ett vådaskott avseende träff i marken?",
+    choices:["Ett skott som träffar marken var som helst","Ett skott som träffar marken INOM 3 meter från tävlanden (utom mot mål på kortare avstånd)","Alla skott mot marken","Skott under omladdning"],
+    correct:1,
+    exp:"Ett skott avfyrat som träffar marken inom tre (3) meter från den tävlande är ett vådaskott, bortsett ifrån skott avlossat mot en tavla på kortare avstånd."
+  },
+  {
+    ref:"10.4.3",
+    q:"Är ett skott avlossat under laddning eller omladdning alltid ett vådaskott?",
+    choices:["Nej, bara om det träffar marken","Ja, alltid (med ett undantag för detonation under patron ur)","Bara om Range Officer ser det","Nej, det är ett procedurstraff"],
+    correct:1,
+    exp:"Ett skott som avlossas under laddning, omladdning eller patron ur är ett vådaskott. Undantag: en detonation under patron ur anses inte vara ett vådaskott som leder till diskvalifikation."
+  },
+  {
+    ref:"10.4.7",
+    q:"Vad är ett vådaskott avseende skjutning mot metallmål på fel avstånd?",
+    choices:["Skjutning mot metallmål på mer än 50 meter","Skjutning mot metallmål NÄRMRE än 7 meter","Skjutning mot metallmål utan kalibrering","Skjutning utan ögonskydd"],
+    correct:1,
+    exp:"Ett skott som avlossas mot ett metallmål NÄRMRE än 7 meter, mätt ifrån målets framsida till den närmaste delen av tävlandes kropp som har kontakt med marken, är ett vådaskott."
+  },
+  {
+    ref:"10.5.1",
+    q:"Vad innebär osäker vapenhantering – 'hantering utanför säkerhetszon/station'?",
+    choices:["Att ha laddat vapen i safety area","Hantering av skjutvapen utanför iordningställd säkerhetszon eller station under RO:s överinseende","Att skjuta för snabbt","Att använda fel vapen"],
+    correct:1,
+    exp:"Hantering av skjutvapen när som helst, utom i iordningställd säkerhetszon eller på station under överinseende av Range Officer, leder till diskvalifikation."
+  },
+  {
+    ref:"10.5.3",
+    q:"Vad händer om en tävlande TAPPAR sitt vapen under skjutmomentet?",
+    choices:["Tävlanden plockar upp det och fortsätter","Range Officer plockar upp det, tävlanden diskvalificeras","Det är ett procedurstraff","Inget händer om vapnet är oladdat"],
+    correct:1,
+    exp:"Om en tävlande tappar sitt vapen, laddat eller inte, leder det till diskvalifikation. Tappat vapen ska plockas upp av Range Officer."
+  },
+  {
+    ref:"10.5.5",
+    q:"Vad kallas det när vapnets mynning pekar mot någon del av tävlandens EGEN kropp?",
+    choices:["Mjukt skydd","Sweeping (pekning)","Vådaskott","Procedurfel"],
+    correct:1,
+    exp:"Sweeping (pekning) innebär att låta mynningen på ett vapen peka på någon del av den tävlandes kropp under genomförandet av en station."
+  },
+  {
+    ref:"10.5.12.1",
+    q:"Är det tillåtet att ha ett laddat SA-vapen hölstrat utan säkringen tillslagen?",
+    choices:["Ja, om vapnet har en säkerhetssäkring i avtryckaren","Nej, det leder till diskvalifikation","Ja, om Range Master godkänner","Ja, i Open Division"],
+    correct:1,
+    exp:"En enkelfunktion (Single Action) halvautomatisk pistol med laddat patronläge utan att säkringen är tillslagen – hölstrad – leder till diskvalifikation."
+  },
+  {
+    ref:"10.5.15",
+    q:"Vem ska plocka upp ett tappat vapen?",
+    choices:["Den tävlande direkt","Närmaste åskådare","En Range Officer, som sedan placerar det i tävlandes fodral eller hölster","Patrullens ledare"],
+    correct:2,
+    exp:"Ett tappat vapen ska alltid plockas upp av en Range Officer, som efter att ha kontrollerat och/eller tömt vapnet, placerar det direkt i den tävlandes fodral, skjutväska eller hölster."
+  },
+  {
+    ref:"10.6.1",
+    q:"Vad innebär diskvalifikation för 'osportsligt uppträdande'?",
+    choices:["Bara ett procedurstraff","Tävlanden diskvalificeras – exempel: fusk, oärlighet, försummelse att åtlyda tillsägelser","Bara en varning","Tävlanden förlorar ett stationsresultat"],
+    correct:1,
+    exp:"Tävlande ska diskvalificeras för uppförande som en Range Officer anser är osportsligt, t.ex. fusk, oärlighet, försummelse att åtlyda rimliga tillsägelser."
+  },
+  {
+    ref:"10.7.3",
+    q:"Vad händer om en person anses märkbart påverkad av alkohol eller droger vid en tävling?",
+    choices:["Personen får en varning","Personen diskvalificeras omedelbart och kan anmodas att avlägsna sig","Personen förlorar sina resultat men kan fortsätta","Personen permitteras till nästa dag"],
+    correct:1,
+    exp:"Någon person som enligt Range Masters åsikt är märkbart påverkad av ovanstående preparat ska omedelbart diskvalificeras från tävlingen och kan anmodas att avlägsna sig."
+  },
+
+  // ── KAP 11 – Skiljedom ──────────────────────────────
+  {
+    ref:"11.1.2",
+    q:"Kan beslut om diskvalifikation för en säkerhetsöverträdelse överklagas?",
+    choices:["Ja, fullt ut till Tävlingsjuryn","Nej, beslutet om att överträdelsen begåtts kan inte överklagas – bara om omständigheter kan leda till omprövning","Ja, alltid","Ja, till IPSC-president"],
+    correct:1,
+    exp:"Protester från diskvalifikation för säkerhetsöverträdelse tas emot bara för att utreda om särskilda omständigheter kan leda till omprövning. Beslutet om att säkerhetsöverträdelsen begåtts kan inte överklagas."
+  },
+  {
+    ref:"11.3.1",
+    q:"Inom hur lång tid måste en skriftlig överklagan till tävlingsjury lämnas in?",
+    choices:["30 minuter","1 timme","3 timmar","24 timmar"],
+    correct:1,
+    exp:"Skriftlig överklagan till tävlingsjury måste lämnas in till Range Master inom en (1) timme från den noterade tiden för den omtvistade händelsen."
+  },
+  {
+    ref:"11.3.2",
+    q:"Inom hur lång tid måste Juryn nå ett beslut i ett juryärende?",
+    choices:["6 timmar","12 timmar","24 timmar eller innan resultaten deklarerats slutgiltiga","48 timmar"],
+    correct:2,
+    exp:"Juryn måste nå ett beslut antingen inom 24 timmar från mottagandet, eller innan tävlingsresultaten har förklarats slutgiltiga av Match Director – vilket som inträffar först."
+  },
+  {
+    ref:"11.4.1",
+    q:"Hur hög är protestavgiften för nivå 3 eller högre tävlingar?",
+    choices:["US$50","US$100","US$200","US$500"],
+    correct:1,
+    exp:"Protestavgiften för nivå 3 eller högre tävlingar ska vara US$100,00, eller maximalt motsvarande kostnad för en individuell start, beroende på vilket som är lägst."
+  },
+
+  // ── KAP 12 & Bilagor ────────────────────────────────
+  {
+    ref:"12.2",
+    q:"Vilket är det officiella språket inom IPSC?",
+    choices:["Franska","Spanska","Engelska","Tyska"],
+    correct:2,
+    exp:"Engelska är det officiella språket inom IPSC. Om det råder skillnader mellan den engelskspråkiga versionen och andra versioner, gäller den engelska versionen."
+  },
+  {
+    ref:"Bilaga A1",
+    q:"Vilken är den rekommenderade minimistartstorleken för en Nivå 3-tävling?",
+    choices:["40 skott / 3 stationer","80 skott / 6 stationer","150 skott / 12 stationer","300 skott / 24 stationer"],
+    correct:2,
+    exp:"Nivå 3: Rekommenderat minsta antal skott 150, rekommenderat minsta antal stationer 12, rekommenderat minsta antal deltagare 120."
+  },
+  {
+    ref:"Bilaga A1",
+    q:"Hur många tävlingspoäng är en Nivå 4-tävling värd?",
+    choices:["2","3","4","5"],
+    correct:2,
+    exp:"Tävlingsvärde i poäng: Nivå 4 = 4 poäng (Nivå 5 = 5 poäng)."
+  },
+  {
+    ref:"Bilaga A2",
+    q:"Hur gammal måste man vara för att tävla i kategorin 'Super Senior'?",
+    choices:["Fyllt 50 år tävlingens första dag","Fyllt 60 år tävlingens första dag","Fyllt 65 år tävlingens första dag","Fyllt 70 år tävlingens första dag"],
+    correct:1,
+    exp:"Super Senior: Tävlande som fyllt 60 år tävlingens första dag."
+  },
+  {
+    ref:"Bilaga A2",
+    q:"Hur gammal måste man vara för att tävla i kategorin 'Senior'?",
+    choices:["Fyllt 40 år","Fyllt 45 år","Fyllt 50 år tävlingens första dag","Fyllt 55 år"],
+    correct:2,
+    exp:"Senior: Tävlande som fyllt 50 år tävlingens första dag."
+  },
+  {
+    ref:"Bilaga A2",
+    q:"Hur gammal måste man vara för att tävla i kategorin 'Junior'?",
+    choices:["Under 18 år det år tävlingen genomförs","Inte fyllt eller fyller 21 år det år tävlingen genomförs","Under 25 år","Under 20 år"],
+    correct:1,
+    exp:"Junior: Tävlande som inte fyllt eller fyller 21 år det år tävlingen genomförs."
+  },
+  {
+    ref:"Bilaga A2",
+    q:"Hur gammal måste man vara för att tävla i kategorin 'Grand Senior'?",
+    choices:["Fyllt 65 år","Fyllt 70 år tävlingens första dag","Fyllt 75 år","Fyllt 80 år"],
+    correct:1,
+    exp:"Grand Senior: Tävlande som fyllt 70 år tävlingens första dag."
+  },
+  {
+    ref:"Bilaga A2",
+    q:"Hur många tävlande per division krävs minst på en Nivå 3-tävling för erkännande?",
+    choices:["5","8","10","20"],
+    correct:2,
+    exp:"Nivå 3: Minst 10 tävlande per division (krav)."
+  },
+  {
+    ref:"Bilaga B2",
+    q:"Vad är poängvärdet för en A-zon träff i Major kraftfaktor?",
+    choices:["3","4","5","6"],
+    correct:2,
+    exp:"IPSC Target, Major: A-zonen ger 5 poäng. (Minor ger också 5 poäng i A-zonen.)"
+  },
+  {
+    ref:"Bilaga B2",
+    q:"Vad är poängvärdet för en C-zon träff i Minor kraftfaktor?",
+    choices:["1","2","3","4"],
+    correct:2,
+    exp:"C-zonen ger 3 poäng i Minor kraftfaktor (4 poäng i Major)."
+  },
+  {
+    ref:"Bilaga B2",
+    q:"Vad är poängvärdet för en D-zon träff i Major kraftfaktor?",
+    choices:["1","2","3","4"],
+    correct:1,
+    exp:"D-zonen ger 2 poäng i Major kraftfaktor (1 poäng i Minor)."
+  },
+  {
+    ref:"Bilaga C1",
+    q:"Vilken kraftfaktor ska kalibreringsammunitionen för IPSC Poppers hålla?",
+    choices:["100–110","110–120","120–125","125–130"],
+    correct:2,
+    exp:"Kalibreringsammunitionen, testad genom varje utvalt kalibreringsvapen, måste hålla en kraftfaktor mellan 120–125 för att vara godkänd."
+  },
+  {
+    ref:"Bilaga D1",
+    q:"Vad är den minsta kraftfaktorn för Major i Open Division?",
+    choices:["125","150","160","170"],
+    correct:2,
+    exp:"Open Division: Minsta kraftfaktor för Major är 160."
+  },
+  {
+    ref:"Bilaga D1",
+    q:"Vad är den maximal magasinslängden i Open Division?",
+    choices:["141,25 mm","150 mm","170 mm","Ingen begränsning"],
+    correct:2,
+    exp:"Open Division: Maximal magasinslängd är 170 mm (se bilaga E1)."
+  },
+  {
+    ref:"Bilaga D2",
+    q:"Vad är den minsta kraftfaktorn för Major i Standard Division?",
+    choices:["160","165","170","175"],
+    correct:2,
+    exp:"Standard Division: Minsta kraftfaktor för Major är 170."
+  },
+  {
+    ref:"Bilaga D2",
+    q:"Vilka innermått har lådtestet i Standard Division?",
+    choices:["200x130x40 mm","225x150x45 mm","250x170x50 mm","200x150x50 mm"],
+    correct:1,
+    exp:"Ett vapen i Standard Division måste helt rymmas i en låda med innermåtten 225x150x45 mm (tolerans +1/−0 mm)."
+  },
+  {
+    ref:"Bilaga D4",
+    q:"Vad är den maximala piplängden i Production Division?",
+    choices:["100 mm","115 mm","127 mm","150 mm"],
+    correct:2,
+    exp:"Production Division: Maximal vapenstorlek är maximal piplängd 127 mm."
+  },
+  {
+    ref:"Bilaga D4",
+    q:"Hur många patroner maximal får ett magasin i Production Division innehålla vid Startsignalen?",
+    choices:["10","12","15","Ingen begränsning"],
+    correct:2,
+    exp:"Magasin tillgängliga för skytten under stationens genomförande får vid Startsignalen inte innehålla mer än 15 patroner."
+  },
+  {
+    ref:"Bilaga D4",
+    q:"Vilken är minimikravet på avtrycksvikt i Production Division?",
+    choices:["0,91 kg för varje skott eller 1,36 kg för första skottet","2,27 kg för första skottet ELLER 1,36 kg för varje skott","1,36 kg för första skottet, sedan fritt","Ingen begränsning"],
+    correct:1,
+    exp:"Minsta avtrycksvikt i Production Division ska vara antingen 2,27 kg (5 lbs.) för första skottet eller 1,36 kg (3 lbs.) för varje skott."
+  },
+  {
+    ref:"Bilaga D3",
+    q:"Hur många patroner max får magasin i Classic Division innehålla vid Startsignalen (för Major)?",
+    choices:["6","8","10","12"],
+    correct:1,
+    exp:"Classic Division: Magasin tillgängliga för tävlanden vid Startsignalen får inte innehålla mer än 8 patroner (för Majorfaktor) eller 10 patroner (för Minorfaktor)."
+  },
+  {
+    ref:"Bilaga D5",
+    q:"Kan en revolver med kapacitet om 7 patroner eller mer deklareras för Major kraftfaktor?",
+    choices:["Ja, alltid om ammunitionen uppfyller kraven","Nej, revolvrar med 7+ patroners kapacitet kan inte deklareras för Major","Ja, om Range Master godkänner","Ja, i Revolver Division"],
+    correct:1,
+    exp:"Revolvrar med kapacitet om 7 patroner eller mer kan inte deklareras för Major kraftfaktor, även om ammunitionen vid kronografering uppfyller Major kraftfaktor."
+  },
+
+  // ── Extra frågor – varierade ─────────────────────────
+  {
+    ref:"5.6.2.3",
+    q:"Inom vilken tolerans måste kronografen dagligen kontrolleras (% av referenshastigheten)?",
+    choices:["± 2%","± 5%","± 10%","± 7%"],
+    correct:1,
+    exp:"Kronografen ska förklaras vara inom tolerans om den dagliga medelhastigheten är inom ± 5 % av den medelhastighet som protokollfördes vid första matchdagen."
+  },
+  {
+    ref:"5.6.3.6",
+    q:"Vad händer om kraftfaktorn vid kronograftest inte uppnår undre gränsen?",
+    choices:["Skytten diskvalificeras direkt","Ytterligare tre (3) kulor skjuts och faktorn omräknas med de tre snabbaste av sex totalt","Kronografen kalibreras om","Skytten tas bort från resultaten direkt"],
+    correct:1,
+    exp:"Om kraftfaktorn inte uppnår undre gränsen skjuts ytterligare tre (3) kulor och faktorn omräknas med aktuell kulvikt och medelhastigheten av de tre snabbaste av de totalt sex (6) avfyrade kulorna."
+  },
+  {
+    ref:"4.3.2.1",
+    q:"Vad ska IPSC Popper och IPSC Mini Popper kalibreras i enlighet med?",
+    choices:["Bilaga D","Bilaga B2","Bilaga C1","Bilaga E4a"],
+    correct:2,
+    exp:"IPSC Popper och IPSC Mini Popper ska kalibreras i enlighet med Bilaga C1."
+  },
+  {
+    ref:"2.2.5",
+    q:"Vad händer i en 'Cooper-tunnel' om tävlanden rubbar takdelarna och de faller?",
+    choices:["Inget – det är avsett att hända","Ett (1) procedurstraff för varje del som faller","Skytten diskvalificeras","Stationen skjuts om"],
+    correct:1,
+    exp:"I en Cooper-tunnel, om tävlanden rubbar en eller flera takdelar och de faller, ska tävlanden få ett (1) procedurstraff för varje del som faller."
+  },
+  {
+    ref:"9.9.2",
+    q:"Ger missar mot 'försvinnande mål' straffpoäng?",
+    choices:["Ja, alltid minus 10 poäng","Nej, försvinnande mål ger inte straff för missar (utom om mekanismen ej aktiverades)","Ja, minus 5 poäng","Beror på om Range Officer observerade det"],
+    correct:1,
+    exp:"Försvinnande mål ska inte medföra straff för misslyckande att beskjuta målet eller straff för missar, utom om skytten misslyckas att aktivera mekanismen före/vid sista skottet."
+  },
+  {
+    ref:"8.3.9.1",
+    q:"Vilken rekommenderad fysisk signal ges för 'Standby' till tävlande med svår hörselnedsättning?",
+    choices:["1 klapp","2 klappar","3 klappar","4 klappar"],
+    correct:1,
+    exp:"Rekommenderade fysiska signaler: 3 klappar för 'Är du redo', 2 klappar för 'Standby' och 1 klapp samtidigt med startsignal."
+  },
+  {
+    ref:"6.2.6",
+    q:"Påverkar en diskvalifikation tidigare kompletta resultat från andra divisioner?",
+    choices:["Ja, alla resultat tas bort","Nej, det har inte retroaktiv verkan – tidigare kompletta resultat kvarstår","Ja, men bara om Range Master beslutar det","Nej, om tävlanden överklagat"],
+    correct:1,
+    exp:"En diskvalifikation har inte retroaktiv verkan. Alla tidigare kompletta resultat från deltagande i andra divisioner ska föras in i tävlingsresultatet."
+  },
+  {
+    ref:"5.2.5",
+    q:"Hur kontrolleras maximavståndet mellan kroppen och vapnet?",
+    choices:["Mäts med linjal rakt ut från bältet till vapnet","Det kortaste avståndet mellan utsidan på den tävlandes bälte och mitten av den längsta dimensionen på vapnets kolv/magasin, med tävlanden stående avslappnat","Visuell inspektion av Range Officer","Vapnet hålls upp mot bältet"],
+    correct:1,
+    exp:"Range Officer kan kontrollera detta genom att mäta det kortaste avståndet mellan utsidan på den tävlandes bälte och mitten av den längsta dimensionen på vapnets kolv och/eller magasin."
+  },
+  {
+    ref:"10.2.8",
+    q:"Om ett skjutmoment kräver enhandsskytte med stark hand och tävlanden rör vapnet med den ANDRA handen – vad är straffet?",
+    choices:["Ingen straff om det var oavsiktligt","Ett procedurstraff per beröring (eller per skott om det används som stöd)","Diskvalifikation","Stationen skjuts om"],
+    correct:1,
+    exp:"Skytten bestraffas med ett procedurstraff för varje beröring av vapnet med den andra handen, och procedurstraff per skott om andra handen används för att stödja vapnet eller öka stabilitet."
+  },
+  {
+    ref:"Bilaga E1",
+    q:"Hur mäts magasinslängden?",
+    choices:["Från magasinets botten till överdelen av matningsläpparna, längs baksidan (ryggen)","Från botten till toppen av tryckarens fjäder","Längs framsidan av magasinet","Från botten till överkanten av det översta patronsporet"],
+    correct:0,
+    exp:"Mät från underlaget utmed magasinets baksida (rygg) upp mot översidan av magasinets matningsläppar."
+  },
+  {
+    ref:"Bilaga D1",
+    q:"Vilken är minimikraven på kulvikt för Major i Open Division?",
+    choices:["90 grains","100 grains","120 grains","150 grains"],
+    correct:2,
+    exp:"Open Division: Minsta kulvikt för Major är 120 grains."
+  },
+  {
+    ref:"5.8.1",
+    q:"Under vilka förhållanden är officiell tävlingsammunition vanligtvis undantagen från kronograftest?",
+    choices:["Alltid","Om tävlanden har kvitto på inköpt ammunition som visas på begäran","Om Range Master beslutar det","Aldrig"],
+    correct:1,
+    exp:"Den utvalda ammunitionen undantas oftast från kronograftest om tävlanden har ett kvitto från tävlingsarrangören som uppvisas på begäran av tävlingsfunktionär."
+  },
+  {
+    ref:"9.1.5.1",
+    q:"Vad räknas om ett skott (hela kuldiametern) träffar en papperstavlas poänggivande yta och fortsätter och träffar en annan tavlas poänggivande yta?",
+    choices:["Poäng ges för båda tavlorna","Inga ytterligare poäng eller straff – papperstavlor är inte genomskjutbara per definition","Bara den första träffen räknas","Skytten får ett procedurstraff"],
+    correct:1,
+    exp:"IPSC papperstavlor är inte genomskjutbara per definition. Skottet ska inte räknas för ytterligare poäng eller straff beroende på typ av tavla."
+  },
+  {
+    ref:"9.1.6.1",
+    q:"Vad gäller om en kula helt träffar ett hårt skydd och sedan träffar en poänggivande papperstavla?",
+    choices:["Träffen ger full poäng","Träffen ska inte räknas för poäng eller straff","Träffen ger halva poängen","Skytten måste skjuta om stationen"],
+    correct:1,
+    exp:"En kula som helt och fullt träffar inom ett hårt skydd, samt fortsätter och träffar den poänggivande zonen på en papperstavla, ska inte räknas för poäng eller straff."
+  },
+  {
+    ref:"4.1.5",
+    q:"Är det tillåtet att låta en hel IPSC Target utgöra två mål genom att använda tejp?",
+    choices:["Ja, om Range Master godkänner","Nej, det är inte tillåtet","Ja, i Classifiers","Ja, på nivå 1-tävlingar"],
+    correct:1,
+    exp:"Det är inte tillåtet att låta en hel IPSC Target utgöra två eller flera mål genom att använda tejp, färg eller andra sätt."
+  },
+  {
+    ref:"6.1.4",
+    q:"Vad är en 'Turnering' (Tournament) i IPSC?",
+    choices:["Samma som en vanlig match","En speciell tävling med enskilda vapenunika stationer för flera vapentyper","En serie av matcher","En Shoot-off tävling"],
+    correct:1,
+    exp:"En Turnering är en speciell tävling som består av enskilda vapenunika stationer (t.ex. enhandsvapen, gevär, hagelgevär). Totalsumman ger turneringsvinnaren."
+  },
+  {
+    ref:"11.6.2",
+    q:"Är tävlingsjuryns beslut retroaktivt – påverkar det händelser som inträffat FÖRE beslutet?",
+    choices:["Ja, alltid","Ja, om Range Master beslutar det","Nej, beslutet är inte retroaktivt","Bara om det gäller poängsättning"],
+    correct:2,
+    exp:"Beslutet är inte retroaktivt och ska inte påverka några andra händelser före beslutet."
+  },
+  {
+    ref:"11.2.1.4",
+    q:"Kan en jurymedlem vara part i det ursprungliga beslutet som lett till juryärendet?",
+    choices:["Ja, om de är opartiska","Nej, det är uttryckligen förbjudet","Ja, om alla parter godkänner","Bara om de är ordförande"],
+    correct:1,
+    exp:"Under inga omständigheter får ordföranden eller någon medlem i tävlingsjuryn vara part i det ursprungliga beslutet eller efterföljande överklaganden som lett till juryärendet."
+  },
+  {
+    ref:"9.7.1",
+    q:"Med hur många decimaler ska skyttens tid noteras på resultatprotokollet?",
+    choices:["Inga decimaler krävs","Minst en decimal","Minst två (2) decimaler","Exakt tre decimaler"],
+    correct:2,
+    exp:"Den tid skytten använt för att genomföra stationen ska noteras med minst två (2) decimaler på avsedd plats."
+  },
+  {
+    ref:"10.3.3",
+    q:"Ska en diskvalificerad tävlandes resultat tas bort från tävlingsresultatet?",
+    choices:["Ja, omedelbart","Nej, resultatet ska inte tas bort och tävlingsresultatet ska inte förklaras slutgiltigt förrän tidsgränsen löpt ut","Ja, om Match Director beslutar","Nej, aldrig"],
+    correct:1,
+    exp:"Resultatet för en diskvalificerad tävlande ska inte tas bort ifrån tävlingsresultatet, och tävlingsresultatet ska inte förklaras slutgiltigt förrän den föreskrivna tidsgränsen i 11.3.1 har löpt ut."
+  },
+  {
+    ref:"8.6.4",
+    q:"Om Range Officer av misstag har fysisk kontakt med tävlanden och stör genomförandet – vad kan RO erbjuda?",
+    choices:["Inget – det är tävlandens risk","En omskjutning om tävlanden accepterar INNAN tid och resultat avslöjas","Poängtillägg","Att stationen tas bort från matchen"],
+    correct:1,
+    exp:"RO kan erbjuda en omskjutning. Tävlanden måste acceptera eller avstå ifrån omskjutningen INNAN denne får reda på tid och resultat från det första försöket."
+  },
+  {
+    ref:"2.3.3.3",
+    q:"Vad händer om en tävlande vägrar att skjuta om en station när Range Officer beordrat det?",
+    choices:["Tävlanden diskvalificeras","Tävlanden diskvalificeras inte men förlorar stationens poäng","Noll poäng för stationen i fråga, oavsett vad som uppnåtts","Procedurstraff ges istället"],
+    correct:2,
+    exp:"En tävlande som vägrar att skjuta om en station, när så beordrats av en Range Officer, ska få noll poäng för station i fråga oavsett vad som uppnåtts i något tidigare försök."
+  },
+  {
+    ref:"Bilaga D4",
+    q:"Är eftermarknadsmagasin tillåtna i Production Division?",
+    choices:["Ja, alltid","Ja, om de uppfyller kapacitetskravet (max 15 patroner)","Nej, bara OFM-magasin","Nej, aldrig"],
+    correct:1,
+    exp:"Eftermarknadsmagasin är tillåtna i Production Division om de uppfyller kravet i 18.2 ovan (max 15 patroner vid Startsignalen)."
+  },
+  {
+    ref:"Bilaga D4a",
+    q:"Är Production Optics Division en del av IPSC-reglerna?",
+    choices:["Nej, det finns ingen sådan division","Ja, och optiskt/elektroniskt riktmedel är OBLIGATORISKT i den divisionen","Ja, men sikten är frivilliga","Ja, men bara på nivå 3 och högre"],
+    correct:1,
+    exp:"Production Optics Division finns, och i den divisionen är optiskt/elektroniskt riktmedel obligatoriska."
+  },
+  {
+    ref:"Bilaga D6",
+    q:"Vilken typ av sikten MÅSTE användas i Optics Division?",
+    choices:["Öppna riktmedel (iron sights)","Optiska/elektroniska riktmedel (är obligatoriska)","Valfria – det finns inga krav","Laserriktmedel"],
+    correct:1,
+    exp:"Optics Division: Optiskt/elektroniskt riktmedel är obligatoriskt. Bara vapen med ett optiskt/elektroniskt riktmedel får användas."
+  },
+  {
+    ref:"9.10.1",
+    q:"Vilken tidtagningsutrustning ska användas för att registrera en tävlandes tid?",
+    choices:["Tävlandes egen timer","Publik/patrullens timer","Tidtagarutrustning som handhas av Range Officer","Elektronisk tidtagning på banan"],
+    correct:2,
+    exp:"Endast tidtagarutrustning som handhas av Range Officer (RO) ska användas för att registrera den tävlandes använda tid."
+  },
+  {
+    ref:"6.4.2",
+    q:"Kan en tävlandes resultat användas för LAG-resultat i mer än en kategori i en tävling?",
+    choices:["Ja, obegränsat","Nej, en tävlandes resultat kan bara användas för ett lagresultat i en tävling","Ja, max två lag","Ja, om Range Master godkänner"],
+    correct:1,
+    exp:"En tävlandes resultat kan endast användas för ett lagresultat i en tävling."
+  },
+  {
+    ref:"2.3.5",
+    q:"Vad kan Range Master göra vid otjänlig väderlek avseende papperstavljor?",
+    choices:["Inga åtgärder är möjliga","Beordra att tavlorna förses med genomskinligt skydd och/eller tak – detta kan inte bestridas","Ta bort stationen från matchen","Skjuta in stationen inomhus"],
+    correct:1,
+    exp:"Vid otjänlig väderlek kan Range Master beordra att papptavlorna förses med genomskinligt skydd och/eller tak, och en sådan handling kan inte bestridas av de tävlande."
+  },
+  {
+    ref:"1.1.5.3",
+    q:"Hur kan stationsutformningen kräva enhandsskytte utan att tvinga skytten med hjälp av remmar?",
+    choices:["Det är inte möjligt","Genom att föreskriva i stationsbeskrivningen att stark eller svag hand ska användas","Genom att använda hinder som blockerar ena handen","Genom tidsbaserade bonusar"],
+    correct:1,
+    exp:"Alla stationstyper och Classifiers kan föreskriva skjutning endast med stark eller svag hand utan att tvinga skytten till det med hjälp av remmar, väskor m.m."
+  },
+  {
+    ref:"5.1.3.1",
+    q:"Vad är 'öppna riktmedel'?",
+    choices:["Riktmedel monterade på vapnet som inte använder elektroniska kretsar och/eller linser","Riktmedel utan täckning","Riktmedel som kan se i mörker","Elektroniska riktmedel utan lins"],
+    correct:0,
+    exp:"'Öppna riktmedel' är riktmedel monterade på ett vapen som inte använder sig av elektroniska kretsar och/eller linser. Fiberoptiska inlägg är inte linser."
+  },
+  {
+    ref:"9.3.1",
+    q:"Hur ska oavgjorda resultat i en match lösas?",
+    choices:["Lottning","Skytten med bäst A-zonsprocent vinner","De tävlande skjuter ytterligare en station tills det inte längre är oavgjort","Äldst tävlande vinner"],
+    correct:2,
+    exp:"Om MD anser att skyttar inte ska ha oavgjort resultat ska de berörda skyttarna skjuta ytterligare en station. Oavgjorda resultat får aldrig skiljas åt med hjälp av lottning."
+  },
+  {
+    ref:"Bilaga C3",
+    q:"Vilken är den minsta tillåtna diametern för runda IPSC Plates (metallplåtar) vid enhandsvapentävlingar?",
+    choices:["15 cm","20 cm","25 cm","30 cm"],
+    correct:1,
+    exp:"Minsta storlek för runda IPSC Plates vid enhandsvapentävlingar: 20 cm Ø (minimum). Maximum är 30 cm Ø."
+  },
+  {
+    ref:"Bilaga D2",
+    q:"Är kompensatorer tillåtna i Standard Division?",
+    choices:["Ja","Nej – ej tillåtna, men portar i manteln är OK","Ja, om de inte ändrar dimensioner","Ja, på nivå 1 och 2"],
+    correct:1,
+    exp:"Standard Division: Kompensator, portar, flam- och/eller ljuddämpare är INTE tillåtna. Dock är portar i manteln (ej pipa) OK."
+  },
+  {
+    ref:"10.5.4",
+    q:"Vad är konsekvensen av att dra eller hölstra vapnet inne i en tunnel?",
+    choices:["Procedurstraff","Varning","Diskvalifikation","Stationen skjuts om"],
+    correct:2,
+    exp:"Att dra eller hölstra vapnet inne i en tunnel leder till diskvalifikation (regel 10.5.4)."
+  },
+  {
+    ref:"5.6.3.9",
+    q:"Vad händer om en tävlandes ammunition inte uppnår minimikravet i divisionen vid kronograftest?",
+    choices:["Skytten diskvalificeras direkt","Skytten kan fortsätta skjuta matchen men varken resultat eller tid protokollförs","Skytten erbjuds att byta ammunition","Skytten omplaceras till Open Division"],
+    correct:1,
+    exp:"Om en tävlandes ammunition inte har en kraftfaktor som motsvarar minimikravet i divisionen, kan den tävlande fortsätta skjuta matchen, men varken resultat eller tid ska protokollföras eller räknas in i matchresultat."
+  },
+  {
+    ref:"6.5.3",
+    q:"Vem utses till regionsmästare om tävlingsvinnaren kommer från en annan region?",
+    choices:["Den tävlande med bäst resultat från den lokala regionen","Den totala vinnaren oavsett region","Det finns ingen regionsmästare om utländsk tävlande vinner","Range Master utser regionsmästaren"],
+    correct:0,
+    exp:"Vid regionsmästerskap utses regions- eller världsdelsmästare bland tävlande som uppfyller bosättningskraven. Resultatlistan hålls intakt – utländska tävlande tas inte bort."
+  },
+  {
+    ref:"Bilaga D4",
+    q:"Är det tillåtet att göra modifieringar på ett vapen i Production Division (utöver OFM-delar)?",
+    choices:["Ja, om modifieringen förbättrar säkerheten","Nej, modifieringar är förbjudna utom för mindre ingrepp som borttagning av grader","Ja, anpassade grepp och magasinsbrunnare är OK","Ja, om piplängden förblir oförändrad"],
+    correct:1,
+    exp:"Modifieringar annat än mindre ingrepp (borttagning av grader och/eller justeringar nödvändiga för att passa in originalreservdelar) är förbjudna i Production Division."
+  },
+  {
+    ref:"8.2.4",
+    q:"Är det tillåtet för ett skjutmoment att kräva att tävlanden drar vapnet ur hölstret med SVAGhanden?",
+    choices:["Ja, om stationsbeskrivningen specificerar det","Nej, det är inte tillåtet","Ja, på Classifiers","Ja, om vapnet är en revolver"],
+    correct:1,
+    exp:"Ett skjutmoment får INTE kräva att en tävlande drar sitt vapen ur hölstret med svag hand."
+  },
+  {
+    ref:"11.7.1",
+    q:"Kan tredje part lämna in en protest (tredjepartsprotest) till tävlingsjuryn?",
+    choices:["Nej, bara direkt berörda parter","Ja, och alla delar av kapitel 11 gäller fortfarande","Ja, men de kan inte betala protestgiften","Nej, utom Range Master"],
+    correct:1,
+    exp:"Överklaganden kan också lämnas in av andra personer, s.k. 'tredjepartsprotest'. Samtliga delar i avsnitt 11 gäller fortfarande."
+  },
+  {
+    ref:"9.5.4",
+    q:"Räknas bristningar som går utåt radiellt från kulhålet för poäng eller straff?",
+    choices:["Ja, alltid","Nej, de ska inte räknas","Ja, om de passerar en poängzonlinje","Bara på papperstavlor, inte metallmål"],
+    correct:1,
+    exp:"Bristningar som går utåt radiellt från kulhålets diameter ska INTE räknas för poäng eller straff."
+  },
+  {
+    ref:"5.7.6.3",
+    q:"Är en tävlande som på eget initiativ stoppar under skjutmomentet p.g.a. misstänkt pysare berättigad till omskjutning?",
+    choices:["Ja, alltid","Ja, om Range Officer bekräftar pysaren","Nej, inte berättigad till omskjutning","Ja, om vapnet var defekt"],
+    correct:2,
+    exp:"En tävlande som stoppar på eget initiativ under skjutmomentet på grund av misstänkt eller faktisk 'pysare' är INTE berättigad till omskjutning."
+  },
+  {
+    ref:"4.7.2",
+    q:"Vad händer om ett metallmål eller rörligt mål inte hade riggats korrekt innan tävlanden började skjuta stationen?",
+    choices:["Stationens resultat sätts till noll","Tävlanden beordras att skjuta om stationen efter korrigerande åtgärder","Tävlanden diskvalificeras","Range Officer bestämmer fritt"],
+    correct:1,
+    exp:"Om ett metallmål eller ett rörligt mål inte hade riggats innan den tävlande började skjuta stationen ska tävlanden beordras att skjuta om stationen efter att korrigerande åtgärder har vidtagits."
+  },
+  {
+    ref:"Bilaga A1",
+    q:"På vilken nivå MÅSTE Range Master utses av IPSC verkställande kommitté?",
+    choices:["Nivå 2","Nivå 3","Nivå 4 och 5","Nivå 1 och 2"],
+    correct:2,
+    exp:"Punkt 06 i Bilaga A1: Range Master utsedd av IPSC verkställande kommitté är ett KRAV (M) på nivå 4 och 5."
+  },
+  {
+    ref:"Bilaga D3",
+    q:"Vad kräver Classic Division avseende vapenutseende?",
+    choices:["Vapnet kan ha vilket utseende som helst","Vapnet måste bygga på och likna 1911-genrens design med enkelradiga magasin och solid metallstomp","Vapnet måste vara en revolver","Vapnet måste vara godkänt på IPSC Production-lista"],
+    correct:1,
+    exp:"Classic Division: Handeldvapen måste bygga på och synligt likna profil- och konturmässigt den klassiska armépistol 1911-genrens design med enkelradiga magasin, solid stomme av metall med stigbygelprofil."
+  },
+  {
+    ref:"10.2.3",
+    q:"Kan antalet procedurstraff vid begränsningslinjsöverträdelse överstiga antalet poänggivande träffar som kan uppnås från den positionen?",
+    choices:["Ja, obegränsat","Nej, de får aldrig vara fler än antalet möjliga poänggivande träffar","Ja, om Range Officer beslutar det","Ja, ett per avlossat skott utan tak"],
+    correct:1,
+    exp:"När flera straff utdelas får de inte vara fler än antalet poänggivande träffar som kan uppnås av den tävlande från den platsen."
+  },
+  {
+    ref:"6.4.1.3",
+    q:"Vad gäller för officiella regionslag på nivå 4-tävlingar avseende patrullstillhörighet?",
+    choices:["Lagets medlemmar kan spridas fritt i olika patruller","Alla lagmedlemmar ska tävla tillsammans i SAMMA patrull i huvudtävlingen","Lagets bästa skytt väljer patrull och resten anpassar sig","Patrullerna lottades"],
+    correct:1,
+    exp:"Vid nivå 4 eller högre tävlingar ska alla medlemmar i samma officiella regionala lag tävla tillsammans i samma patrull (squad) i huvudtävlingen."
+  },
+  {
+    ref:"7.1.2",
+    q:"Vem är Chief Range Officer (CRO) underställd?",
+    choices:["Match Director","Stats Officer","Range Master","IPSC-president"],
+    correct:2,
+    exp:"Chief Range Officer (CRO) är underställd Range Master (RM)."
+  },
+  {
+    ref:"7.1.6",
+    q:"Vad är skillnaden mellan Range Master och Match Director?",
+    choices:["Ingen – det är samma roll","Range Master ansvarar för reglerna och säkerheten; Match Director ansvarar för tävlingens administration och organisation","Range Master ansvarar för administration; Match Director för säkerhet","Match Director har alltid mer auktoritet än Range Master"],
+    correct:1,
+    exp:"Range Master ansvarar för reglerna och säkerheten. Match Director ansvarar för hela tävlingen: administration, koordinering av personal och service."
+  },
+  {
+    ref:"Bilaga D4",
+    q:"Är gummiöverdrag på greppen tillåtna i Production Division?",
+    choices:["Ja","Nej, överdrag av gummi är förbjudna","Ja, om de inte sticker ut","Ja, om de är tunna"],
+    correct:1,
+    exp:"Eftermarknadsgrepp är tillåtna så länge de inte sticker ut under stommen, och grepptejp är tillåtet. Överdrag av gummi är förbjudna."
+  },
+  {
+    ref:"5.6.3.10",
+    q:"Om ersättningsammunition används och en annan (lägre) kraftfaktor mäts – hur påverkar det resultaten?",
+    choices:["Bara stationer skjutna med ny ammo påverkas","Den lägre faktorn gäller för hela tävlingen inklusive redan avslutade stationer","Bara de senaste tre stationerna påverkas","Skytten väljer vilken faktor som ska gälla"],
+    correct:1,
+    exp:"Den lägre faktorn ska användas för att beräkna resultatet i hela tävlingen, inklusive de stationer som den tävlande redan har slutfört."
+  },
+  {
+    ref:"2.1.8.1",
+    q:"Varför bör tavelpositioner vara tydligt utmärkta på tavelställ?",
+    choices:["För estetiska skäl","För att säkerställa exakt målposition när tavlorna byts ut under hela tävlingen","För att Range Officer ska slippa kontrollera","För att underlätta tidsrapportering"],
+    correct:1,
+    exp:"Tavelpositioner bör vara tydligt utmärkta för att säkerställa exakt målposition genom hela tävlingen när tavlorna byts ut."
+  },
+  {
+    ref:"3.2.2",
+    q:"Vad ska Range Officer VISA (demonstrera) för tävlanden?",
+    choices:["Hur vapnet ska laddas","Accepterad startposition (utgångsställning) – antingen med en bild eller fysiskt","Hur man sköter en pysare","Hur man kalibrerar en popper"],
+    correct:1,
+    exp:"RO ska visa (demonstrera) accepterad startposition (utgångsställning, antingen med en bild eller fysiskt visa den) på alla matchnivåer."
+  },
+  {
+    ref:"Bilaga D2",
+    q:"Är .357 SIG en godkänd kaliber för Major i Standard Division?",
+    choices:["Nej, aldrig","Ja, men bara på försök fram till 31 december 2029","Ja, alltid","Ja, om ammunitionen uppnår 170 PF"],
+    correct:1,
+    exp:".357 SIG är en godkänd kaliber för Major i Standard Division, under förutsättning att major kraftfaktor erhålls. På försök fram till 31 december 2029."
+  },
+  {
+    ref:"9.6.8",
+    q:"Vilka träfftolkar (scoring overlays) får användas för att bedöma träffar i papperstavlor?",
+    choices:["Valfria IPSC-godkända tolkar","Bara tolkar godkända av Range Master","Tävlandes egna tolkar om de är korrekt kalibrerade","Inga tolkar – bara ögonmätning"],
+    correct:1,
+    exp:"Endast tolkar (scoring overlay) som är godkända av Range Master får användas för att verifiera och/eller bedöma det rätta poängvärdet av träff i papperstavlor."
+  },
+  {
+    ref:"10.4.8.1",
+    q:"Vad MÅSTE en tävlande göra för att kunna protestera mot diskvalifikation för vådaskott på grund av vapenfel?",
+    choices:["Lämna in skriftlig protest inom 24 timmar","Lämna vapnet till Range Master för inspektion INNAN de lämnar stationen","Betala protestavgiften","Ha vittnen"],
+    correct:1,
+    exp:"En tävlande kan inte protestera mot diskvalifikation för vådaskott beroende på vapenfel om han inte kan lämna vapnet till inspektion INNAN han lämnar stationen."
+  },
+  {
+    ref:"5.2.7.2",
+    q:"Vad gäller för hölster avseende kolvens nedre bakre punkt (heel of butt)?",
+    choices:["Hälen ska synas ovanför bältet","Hälen på kolven får inte vara placerad UNDER bältets överkant","Det finns inga krav","Hälen ska vara minst 5 cm ovan bältet"],
+    correct:1,
+    exp:"Ett hölster där nedre bakre punkten på kolven (heel of the butt) är placerad under bältets överkant är förbjudet (utom för tjänsteutrustning etc.)."
+  },
+  {
+    ref:"12.5",
+    q:"Vad innebär 'detonation' (Detonation) i IPSC-ordlistan?",
+    choices:["En normal avfyrning av en patron","Antändning av tändhatten som orsakas av något annat än slagstiftet och när kulan inte passerar genom loppet","En patron utan krut","En patron med för mycket krut"],
+    correct:1,
+    exp:"Detonation innebär antändning av tändhatten i en patron som orsakas av något annat än slagstiftet och när kulan inte passerar genom loppet."
+  },
+  {
+    ref:"12.5",
+    q:"Vad innebär begreppet 'pysare' (Squib) i IPSC-ordlistan?",
+    choices:["En patron med felaktig tändhatt","En kula eller del av kula som fastnat i pipan och/eller lämnar pipan med extremt låg hastighet","En patron med för mycket krut","En felaktig tändhatt"],
+    correct:1,
+    exp:"Pysare (Squib) innebär en kula eller del av kula som fastnat i pipan på ett vapen och/eller en kula som lämnar pipan med extremt låg hastighet."
+  },
+  {
+    ref:"6.6.2",
+    q:"Vilka kategorier av personer FÅR delta i förmatchen (pre-match)?",
+    choices:["Alla anmälda tävlande","Bara tävlingsfunktionärer, tävlingssponsorer, IPSC Patrons och IPSC-funktionärer","Bara tävlande som betalt extra","Tävlande som kommit tidigt"],
+    correct:1,
+    exp:"Bara tävlingsfunktionärer godkända av Range Master, tävlingssponsorer, IPSC Patrons, dignitärer som är fullvärdiga IPSC-medlemmar och IPSC-funktionärer får delta i förmatchen."
+  },
+  {
+    ref:"10.5.7",
+    q:"Under vilka begränsade omständigheter är det accepterat att en tävlandes laddade vapens mynning pekar 'uprange' (bakåt)?",
+    choices:["Aldrig – det är alltid förbjudet","Under drag eller hölstrande, om tävlanden är vänd mot kulfånget och mynningen inte pekar bakåt bortom 1 meters radie","Bara i Cooper-tunnlar","Om Range Officer ger tillstånd"],
+    correct:1,
+    exp:"Att tillåta att mynningen på ett laddat vapen pekar bakåt bortom en radie av en (1) meter från en tävlandes fötter under drag eller hölstrande är förbjudet – EN-METERS medgivandet gäller bara när skytten är vänd mot kulfånget."
+  },
+  {
+    ref:"Bilaga A1",
+    q:"Är kronograf ett krav (M) på nivå 1-tävlingar?",
+    choices:["Ja","Nej – för nivå 1 är det varken krav eller rekommendation (–)","Nej – det rekommenderas (R) men är inget krav","Ja, från 2026"],
+    correct:1,
+    exp:"Bilaga A1, punkt 15: Kronograf – Nivå 1: '–' (ej relevant), Nivå 2: R, Nivå 3: R, Nivå 4: M, Nivå 5: M."
+  },
+  {
+    ref:"9.5.3",
+    q:"Vad händer om kuldiametern nuddar den poänggivande ytan på ÖVERLAPPANDE poänggivande tavlor?",
+    choices:["Bara en träff räknas","Alla träffar och straff räknas","Bara den primära tavlan poängsätts","Ingen träff räknas"],
+    correct:1,
+    exp:"Om kuldiametern nuddar den poänggivande ytan av överlappande poänggivande tavlor och/eller strafftavlor, ska alla träffar och straff räknas."
+  },
+  {
+    ref:"8.6.5",
+    q:"Vad ska Range Officer och tävlanden göra om en PERSON dyker upp framför tävlanden under stationens genomförande?",
+    choices:["Tävlanden fortsätter och håller en säker riktning","Genomförandet avbryts omedelbart och tävlanden beordras att skjuta om stationen","Stationen avbryts och tävlanden diskvalificeras","Range Officer tar vapnet"],
+    correct:1,
+    exp:"Om en person dyker upp framför tävlanden ska genomförandet omedelbart avbrytas och tävlanden ska skjuta om stationen."
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  APP STATE & LOGIC
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = 'ipsc_quiz_sessions';
+const QUIZ_SIZE = 20;
+
+let currentSession = null; // {questions, current, score, wrong[]}
+let allSessions = [];
+
+function loadSessions() {
+  try {
+    allSessions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch { allSessions = []; }
+}
+function saveSessions() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(allSessions));
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickQuestions() {
+  return shuffle(QUESTIONS).slice(0, QUIZ_SIZE).map(q => {
+    // shuffle answer choices but track correct answer
+    const indices = [0,1,2,3];
+    const shuffled = shuffle(indices);
+    const newCorrect = shuffled.indexOf(q.correct);
+    return {
+      ...q,
+      choices: shuffled.map(i => q.choices[i]),
+      correct: newCorrect
+    };
+  });
+}
+
+// ── VIEW ROUTING ──
+const views = document.querySelectorAll('.view');
+const tabs = document.querySelectorAll('.tab');
+
+function showView(id) {
+  views.forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.view === id));
+  if (id === 'stats') renderStats();
+  if (id === 'home') renderHome();
+}
+
+tabs.forEach(t => t.addEventListener('click', () => {
+  if (currentSession && t.dataset.view !== 'quiz') {
+    // Don't allow switching from quiz via tabs
+    return;
+  }
+  showView(t.dataset.view);
+}));
+
+// ── HOME ──
+function renderHome() {
+  if (allSessions.length === 0) {
+    document.getElementById('last-result').style.display = 'none';
+    return;
+  }
+  const last = allSessions[allSessions.length - 1];
+  const pct = Math.round((last.score / last.total) * 100);
+  document.getElementById('lr-pct').textContent = pct + '%';
+  document.getElementById('lr-score').textContent = last.score + '/' + last.total;
+  document.getElementById('lr-total').textContent = allSessions.length;
+  document.getElementById('last-result').style.display = 'flex';
+}
+
+document.getElementById('btn-start').addEventListener('click', startQuiz);
+document.getElementById('btn-restart').addEventListener('click', startQuiz);
+document.getElementById('btn-home-from-result').addEventListener('click', () => showView('home'));
+
+// ── START QUIZ ──
+function startQuiz() {
+  const questions = pickQuestions();
+  currentSession = { questions, current: 0, score: 0, wrong: [] };
+  showView('quiz');
+  renderQuestion();
+}
+
+// ── RENDER QUESTION ──
+function renderQuestion() {
+  const { questions, current, score } = currentSession;
+  const q = questions[current];
+  const total = questions.length;
+  const pct = Math.round((current / total) * 100);
+
+  document.getElementById('q-num').textContent = current + 1;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('score-live').innerHTML =
+    `Rätt: <span class="sc-g">${score}</span> &nbsp;|&nbsp; Fel: <span class="sc-r">${current - score}</span> &nbsp;|&nbsp; Kvar: ${total - current}`;
+  document.getElementById('q-ref').textContent = 'Regel ' + q.ref;
+  document.getElementById('q-text').textContent = q.q;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${labels[i]}</span>${c}`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    choicesEl.appendChild(btn);
+  });
+
+  const expEl = document.getElementById('explanation');
+  expEl.className = 'explanation';
+  expEl.textContent = '';
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.className = 'btn-next';
+  nextBtn.textContent = current === total - 1 ? 'Se resultat →' : 'Nästa fråga →';
+}
+
+function selectAnswer(idx) {
+  const { questions, current } = currentSession;
+  const q = questions[current];
+  const buttons = document.querySelectorAll('.choice-btn');
+
+  buttons.forEach(b => b.disabled = true);
+
+  if (idx === q.correct) {
+    buttons[idx].classList.add('correct');
+    currentSession.score++;
+  } else {
+    buttons[idx].classList.add('wrong');
+    buttons[q.correct].classList.add('reveal-correct');
+    currentSession.wrong.push({ q: q.q, correct: q.choices[q.correct], ref: q.ref });
+  }
+
+  const expEl = document.getElementById('explanation');
+  expEl.textContent = q.exp;
+  expEl.classList.add('show');
+
+  document.getElementById('btn-next').classList.add('show');
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  currentSession.current++;
+  if (currentSession.current >= currentSession.questions.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+});
+
+// ── FINISH QUIZ ──
+function finishQuiz() {
+  const { score, wrong, questions } = currentSession;
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+
+  // Save session
+  const session = {
+    date: new Date().toISOString(),
+    score, total, pct,
+    wrong: wrong.length
+  };
+  allSessions.push(session);
+  saveSessions();
+  currentSession = null;
+
+  // Show result
+  document.getElementById('res-pct').textContent = pct + '%';
+  let msg = pct >= 90 ? '🏆 Utmärkt! Du kan reglerna!' :
+            pct >= 75 ? '✅ Bra jobbat!' :
+            pct >= 60 ? '📚 Fortsätt öva!' : '🔄 Mer träning behövs!';
+  document.getElementById('res-sub').textContent = `${score} av ${total} rätt &nbsp;·&nbsp; ${msg}`;
+
+  // Wrong list
+  const wl = document.getElementById('wrong-list');
+  if (wrong.length === 0) {
+    wl.innerHTML = '<div style="color:var(--green);font-size:1.1rem;text-align:center;margin-top:20px">🎯 Inga felaktiga svar!</div>';
+  } else {
+    wl.innerHTML = `<h3>Felaktiga svar (${wrong.length})</h3>`;
+    wrong.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'wrong-item';
+      div.innerHTML = `
+        <div class="wi-q">${w.q}</div>
+        <div class="wi-correct">✓ Rätt svar: ${w.correct}</div>
+        <div class="wi-ref">Regel ${w.ref}</div>
+      `;
+      wl.appendChild(div);
+    });
+  }
+
+  showView('result');
+}
+
+// ── ABORT ──
+document.getElementById('btn-abort').addEventListener('click', () => {
+  document.getElementById('modal-abort').classList.add('show');
+});
+document.getElementById('modal-cancel').addEventListener('click', () => {
+  document.getElementById('modal-abort').classList.remove('show');
+});
+document.getElementById('modal-confirm').addEventListener('click', () => {
+  document.getElementById('modal-abort').classList.remove('show');
+  currentSession = null;
+  showView('home');
+});
+
+// ── STATS ──
+function renderStats() {
+  if (allSessions.length === 0) {
+    document.getElementById('stats-grid').innerHTML = '<div class="no-data">Inga genomförda omgångar ännu. Starta en omgång för att se statistik.</div>';
+    document.getElementById('chart-wrap').innerHTML = '<div class="no-data">Ingen data</div>';
+    document.getElementById('sessions-body').innerHTML = '';
+    return;
+  }
+
+  // Compute stats
+  const total = allSessions.length;
+  const avgPct = Math.round(allSessions.reduce((s, a) => s + a.pct, 0) / total);
+  const bestPct = Math.max(...allSessions.map(a => a.pct));
+  const totalQ = allSessions.reduce((s, a) => s + a.total, 0);
+  const totalCorrect = allSessions.reduce((s, a) => s + a.score, 0);
+  const trend = allSessions.length >= 3
+    ? allSessions[allSessions.length-1].pct - allSessions[allSessions.length-3].pct
+    : 0;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="sc-val">${total}</div><div class="sc-lbl">Omgångar</div></div>
+    <div class="stat-card"><div class="sc-val">${avgPct}%</div><div class="sc-lbl">Snitt</div></div>
+    <div class="stat-card"><div class="sc-val">${bestPct}%</div><div class="sc-lbl">Bäst</div></div>
+    <div class="stat-card"><div class="sc-val">${totalCorrect}</div><div class="sc-lbl">Rätta svar</div></div>
+    <div class="stat-card"><div class="sc-val">${totalQ}</div><div class="sc-lbl">Totalt frågor</div></div>
+    <div class="stat-card"><div class="sc-val">${trend >= 0 ? '+' : ''}${trend}%</div><div class="sc-lbl">Trend (3 senaste)</div></div>
+  `;
+
+  // SVG trend chart
+  const data = allSessions.slice(-20).map(s => s.pct);
+  const w = 700, h = 140, pad = 20;
+  const minV = Math.min(...data, 0);
+  const maxV = Math.max(...data, 100);
+  const range = maxV - minV || 1;
+  const xStep = data.length < 2 ? w - 2*pad : (w - 2*pad) / (data.length - 1);
+
+  const toX = i => pad + i * xStep;
+  const toY = v => h - pad - ((v - minV) / range) * (h - 2*pad);
+
+  const points = data.map((v, i) => `${toX(i)},${toY(v)}`).join(' ');
+  const fillPath = `M${toX(0)},${h-pad} L${data.map((v,i) => `${toX(i)},${toY(v)}`).join(' L')} L${toX(data.length-1)},${h-pad} Z`;
+
+  const dotsSvg = data.map((v, i) => {
+    const cls = v >= 80 ? '#2ecc71' : v >= 60 ? '#e8a020' : '#e74c3c';
+    return `<circle cx="${toX(i)}" cy="${toY(v)}" r="4" fill="${cls}" stroke="var(--bg)" stroke-width="2"/>
+            <title>${v}%</title>`;
+  }).join('');
+
+  // Grid lines at 25, 50, 75, 100
+  const gridLines = [25,50,75,100].map(v => {
+    if (v < minV || v > maxV) return '';
+    const y = toY(v);
+    return `<line x1="${pad}" y1="${y}" x2="${w-pad}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>
+            <text x="${pad-4}" y="${y+4}" font-size="10" fill="var(--muted)" text-anchor="end">${v}%</text>`;
+  }).join('');
+
+  document.getElementById('chart-wrap').innerHTML = `
+    <svg class="trend-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+      ${gridLines}
+      <path d="${fillPath}" fill="rgba(232,160,32,0.08)"/>
+      <polyline points="${points}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dotsSvg}
+    </svg>`;
+
+  // Table
+  const tbody = document.getElementById('sessions-body');
+  tbody.innerHTML = '';
+  const recent = [...allSessions].reverse().slice(0, 20);
+  recent.forEach((s, i) => {
+    const d = new Date(s.date);
+    const dateStr = d.toLocaleDateString('sv-SE') + ' ' + d.toLocaleTimeString('sv-SE', {hour:'2-digit',minute:'2-digit'});
+    const cls = s.pct >= 80 ? 'pct-high' : s.pct >= 60 ? 'pct-mid' : 'pct-low';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${allSessions.length - i}</td>
+      <td>${dateStr}</td>
+      <td>${s.score}/${s.total}</td>
+      <td class="pct-cell ${cls}">${s.pct}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('clear-btn').addEventListener('click', () => {
+  if (confirm('Vill du verkligen rensa all statistik? Detta kan inte ångras.')) {
+    allSessions = [];
+    localStorage.removeItem(STORAGE_KEY);
+    renderStats();
+    renderHome();
+  }
+});
+
+// ── INIT ──
+loadSessions();
+renderHome();
+</script>
+</body>
+</html>
